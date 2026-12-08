@@ -1,33 +1,39 @@
-title: New Listening Socket / Outbound Destination on OT Host (Possible Pivot)
-id: a1f0c3e2-0003-4a10-9c21-ot-pivot
+title: New Listening Socket / Outbound Destination on OT Host (Pivot Indicator)
+id: 9c8b7a6d-5e4f-4312-b0a9-8f7e6d5c4b3a
 status: experimental
 description: >
-  A SOCKS5 pivot (CC-3) opens a local listener and/or a new outbound session. On a
-  role-fixed OT host both are abnormal. Pair with Layer 1 conduit deny so the pivot
-  also fails to reach anything.
+  A SOCKS5 pivot or reverse tunnel opens a new listener and/or a new outbound
+  destination on a host whose network role is fixed. Counters CC-3 (lateral
+  movement) and residual CC-1 (C2 egress).
 references:
   - docs/layer-1-network-segmentation.md
   - docs/layer-3-host-hardening.md
+author: ot-cybersec playbook
 logsource:
   product: windows
   category: network_connection
 detection:
-  new_listener:
+  selection_listen:
     Initiated: 'false'
-  new_outbound:
+  selection_outbound_internet:
     Initiated: 'true'
-    DestinationIsExternal: 'true'
-  condition: new_listener or new_outbound
+    DestinationIsIpv6: 'false'
+  filter_known_peers:
+    DestinationIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+  condition: selection_listen or (selection_outbound_internet and not filter_known_peers)
 fields:
   - ComputerName
-  - User
   - Image
+  - SourcePort
   - DestinationIp
   - DestinationPort
 falsepositives:
-  - Enumerated role traffic — build the per-host baseline first, then alert on the delta.
-level: medium
+  - Enumerate each OT host's legitimate peers/ports first; tune filter to the baseline
+level: high
 tags:
   - attack.lateral_movement
   - attack.command_and_control
-  - ics
+  - attack.t1090

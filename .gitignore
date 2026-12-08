@@ -1,6 +1,14 @@
+# OS / editor
 .DS_Store
+Thumbs.db
 *.swp
-*.log
-__pycache__/
-.venv/
-venv/
+.idea/
+.vscode/
+
+# Local tuning that should not be published (site-specific baselines, captures)
+*.pcap
+*.pcapng
+local/
+baselines/
+*.local.yml
+*.local.rules

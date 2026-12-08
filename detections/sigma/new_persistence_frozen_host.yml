@@ -1,38 +1,42 @@
 title: New Persistence Mechanism on Frozen OT Host
-id: a1f0c3e2-0001-4a10-9c21-ot-persistence
+id: 7f1c9a20-0b2e-4d6a-9d2b-0e1a2b3c4d5e
 status: experimental
 description: >
-  On an OT host with a fixed software inventory (HMI/EWS/historian), creation of a
-  new service, scheduled task, autorun, or WMI subscription is high-signal. Counters
-  CC-2 (persistence) and survives self-destruct because the create event is shipped
-  off-host.
+  On OT endpoints (HMI/EWS/SCADA/historian) the software inventory is fixed.
+  Any new service, scheduled task, autorun, or WMI subscription is high-signal.
+  Counters CC-2 (persistence by fileless/self-destructing agents).
 references:
   - docs/layer-3-host-hardening.md
+author: ot-cybersec playbook
 logsource:
   product: windows
   category: process_creation
 detection:
-  svc_create:
+  selection_svc:
     Image|endswith:
       - '\sc.exe'
-      - '\schtasks.exe'
-      - '\reg.exe'
-      - '\wmic.exe'
     CommandLine|contains:
       - ' create '
-      - ' /create '
-      - 'ENABLE'
-      - 'Run'
-      - 'ActiveScriptEventConsumer'
-  condition: svc_create
+      - ' config '
+  selection_task:
+    Image|endswith:
+      - '\schtasks.exe'
+    CommandLine|contains: ' /create '
+  selection_reg_run:
+    Image|endswith: '\reg.exe'
+    CommandLine|contains:
+      - '\CurrentVersion\Run'
+      - '\CurrentVersion\RunOnce'
+  condition: 1 of selection_*
 fields:
   - ComputerName
   - User
   - CommandLine
   - ParentImage
 falsepositives:
-  - Scheduled maintenance windows (allowlist by change ticket).
+  - Sanctioned maintenance window with an approved change ticket (allowlist those windows/hosts)
 level: high
 tags:
   - attack.persistence
-  - ics
+  - attack.t1543
+  - attack.t1053

@@ -1,22 +1,26 @@
-# Suricata — OT egress / C2 heuristics (Layer 2)
-# These are HEURISTICS to tune to your baseline, not drop-in blocklists.
-# In OT the real control is default-deny egress; these catch what shouldn't exist.
-# $OT_NET = your OT zones; $DNS_SRV = sanctioned internal resolvers.
+# ot-cybersec — Suricata egress / C2 heuristics
+# Defensive detection for CC-1 (covert C2) and CC-6 (LLM egress) leaving an OT/IDMZ boundary.
+# These are HEURISTICS to tune to your baseline, not blocklists. Replace $OT_NET / $HOME_NET,
+# and the allowlists, with your enumerated normal. sid range 9000000+ is local/experimental.
 
-# --- 1. Any TLS leaving OT to the internet is suspect (there should be ~none) ---
-alert tls $OT_NET any -> $EXTERNAL_NET any (msg:"OT-EGRESS TLS from OT zone to Internet (policy: should be denied)"; flow:established,to_server; tls.sni; sid:9000001; rev:1;)
+# --- Any direct OT egress to the internet is, by policy, an alert (default-deny posture) ---
+alert ip $OT_NET any -> $EXTERNAL_NET any (msg:"OT-CYBERSEC OT asset initiated outbound to Internet (policy violation)"; flow:to_server; threshold:type limit, track by_src, count 1, seconds 300; classtype:policy-violation; sid:9000001; rev:1;)
 
-# --- 2. DNS to a non-sanctioned resolver (control-plane via DNS, CC-1) ---
-alert dns $OT_NET any -> !$DNS_SRV 53 (msg:"OT-EGRESS DNS to non-sanctioned resolver"; sid:9000002; rev:1;)
+# --- DNS to non-approved resolver (DNS as C2/dead-drop channel, CC-1) ---
+# Exclude your internal resolvers in $DNS_SERVERS.
+alert dns $OT_NET any -> !$DNS_SERVERS 53 (msg:"OT-CYBERSEC DNS query to non-approved resolver"; classtype:policy-violation; sid:9000002; rev:1;)
 
-# --- 3. Large / frequent TXT answers — possible DNS tunneling (Hive dead-drop) ---
-# Tune count/seconds to your baseline; TXT is rare in OT.
-alert dns $DNS_SRV 53 -> $OT_NET any (msg:"OT-EGRESS High-volume DNS TXT responses (possible tunnel)"; dns.query; dns.rrtype:TXT; threshold:type both,track by_dst,count 20,seconds 60; sid:9000003; rev:1;)
+# --- Large / frequent TXT responses (DNS TXT dead-drop or tunneling, CC-1) ---
+alert dns any any -> $OT_NET any (msg:"OT-CYBERSEC High-volume DNS TXT responses (possible tunnel/dead-drop)"; dns.query; dns.rrtype:TXT; threshold:type threshold, track by_dest, count 30, seconds 60; classtype:trojan-activity; sid:9000003; rev:1;)
 
-# --- 4. Connections to paste / raw-git / messenger infra from OT (dead-drop C2) ---
-# Prefer category-blocking at the proxy; this flags any leakage by SNI.
-alert tls $OT_NET any -> $EXTERNAL_NET any (msg:"OT-EGRESS SNI to paste/raw-git/messenger infra"; tls.sni; pcre:"/(gist\.github|raw\.githubusercontent|pastebin|hastebin|t\.me|api\.telegram|discord(app)?\.com)/i"; sid:9000004; rev:1;)
+# --- TLS SNI to paste/messenger/raw-git dead-drop categories (CC-1) ---
+# Extend this list; it mirrors the dead-drop channels in the threat model.
+alert tls $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-CYBERSEC TLS SNI to dead-drop category host"; tls.sni; content:"telegram"; nocase; classtype:trojan-activity; sid:9000004; rev:1;)
+alert tls $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-CYBERSEC TLS SNI to paste/gist category host"; tls.sni; pcre:"/(gist\.github|raw\.githubusercontent|pastebin|paste\.ee)/i"; classtype:trojan-activity; sid:9000005; rev:1;)
 
-# --- 5. Long-lived low-volume session (WSS keep-alive beacon shape) ---
-# Flow-based; pair with external beacon-scoring on conn logs (see zeek/).
-alert tcp $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-EGRESS Long-lived session to Internet:443 (beacon shape)"; flow:established; flowbits:noalert; sid:9000005; rev:1;)
+# --- TLS handshake with no/empty SNI leaving OT (possible fronting/ESNI, CC-1) ---
+alert tls $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-CYBERSEC TLS ClientHello without SNI from OT (possible fronting)"; flow:to_server; tls.sni; content:!"."; classtype:policy-violation; sid:9000006; rev:1;)
+
+# --- Long-lived low-volume session heuristic (WSS keep-alive beacon, CC-1) ---
+# Pair with flow/conn-log beacon scoring in Zeek; Suricata flags the long flow.
+alert tcp $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-CYBERSEC Long-lived outbound 443 flow from OT (review for beacon)"; flow:established,to_server; flowbits:noalert; threshold:type limit, track by_src, count 1, seconds 600; classtype:policy-violation; sid:9000007; rev:1;)
