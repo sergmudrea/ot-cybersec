@@ -20,6 +20,9 @@ module OT_Beacon;
 export {
     redef enum Notice::Type += { Likely_Beacon };
 
+    ## Periodic evaluation event (declared so it can be scheduled).
+    global sweep: event();
+
     ## Scoring window.
     const window         = 1hr   &redef;
     ## Minimum connections in the window before scoring.

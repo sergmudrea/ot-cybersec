@@ -1,5 +1,7 @@
 # ot-cybersec — OT/ICS Defense-in-Depth Playbook
 
+[![CI](https://github.com/sergmudrea/ot-cybersec/actions/workflows/ci.yml/badge.svg)](https://github.com/sergmudrea/ot-cybersec/actions/workflows/ci.yml)
+
 *Русская версия: [README.ru.md](README.ru.md)*
 
 A layered **defensive** playbook for industrial (OT/ICS) environments, built against
@@ -45,6 +47,7 @@ Start: [Threat model](docs/00-threat-model.md) →
 - [`00-threat-model.md`](docs/00-threat-model.md) — the five reference adversaries → six capability classes; the OT defender's structural advantage.
 - [`layer-0-physical-isolation.md`](docs/layer-0-physical-isolation.md) → [`layer-6-monitoring-ir-resilience.md`](docs/layer-6-monitoring-ir-resilience.md) — the seven defense layers.
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — capability × layer matrix + per-adversary kill-layer read.
+- [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — controls & detections mapped to MITRE ATT&CK for ICS techniques.
 - [`ir-playbooks/`](docs/ir-playbooks/) — five OT-safe incident-response runbooks:
   - [IR-01 Fronted C2 from an EWS](docs/ir-playbooks/ir-01-fronted-c2-from-ews.md) (CC-1)
   - [IR-02 DNS-TXT dead-drop C2](docs/ir-playbooks/ir-02-dns-txt-deaddrop.md) (CC-1)
@@ -71,6 +74,8 @@ Start: [Threat model](docs/00-threat-model.md) →
 
 ### root
 - [`init-repo.sh`](init-repo.sh) — local git init + push helper.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — scope (defensive only), conventions, CI, PR process.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — lint gates (YAML, JSON Schema, Sigma, links) + informational Suricata/Zeek checks.
 
 ## How to use this
 
@@ -95,7 +100,13 @@ Start: [Threat model](docs/00-threat-model.md) →
 ## Standards touchpoints
 
 IEC 62443 (zones/conduits, security levels), NIS2, Purdue reference model,
-MITRE ATT&CK for ICS. Map controls here to your applicable obligations.
+MITRE ATT&CK for ICS. Map controls here to your applicable obligations; the
+technique mapping is in [`docs/attack-ics-mapping.md`](docs/attack-ics-mapping.md).
+
+## Contributing
+
+Defensive contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). CI
+(YAML/JSON/Sigma/link gates) must pass; offensive tooling is out of scope.
 
 ## License
 

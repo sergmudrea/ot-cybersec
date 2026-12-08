@@ -1,0 +1,15 @@
+# Relaxed yamllint config for ot-cybersec.
+# We lint Sigma rules and policy YAML for real problems, not stylistic noise.
+extends: relaxed
+
+rules:
+  line-length: disable        # mapping tables and descriptions run long
+  document-start: disable     # Sigma rules don't require a leading '---'
+  comments:
+    min-spaces-from-content: 1
+  trailing-spaces: enable
+  key-duplicates: enable      # catch real duplicate keys
+  empty-values: disable
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false

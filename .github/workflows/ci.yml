@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- Hard gates: must pass to merge ----
+  yaml-lint:
+    name: YAML lint (Sigma + policies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yamllint
+      - run: yamllint -c .yamllint detections/sigma policies
+
+  json-schema:
+    name: JSON Schema validity (policies)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - name: Validate every policies/*.json as a JSON Schema
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          from jsonschema import Draft202012Validator
+          errs = 0
+          for f in pathlib.Path("policies").rglob("*.json"):
+              try:
+                  schema = json.load(open(f))
+                  Draft202012Validator.check_schema(schema)
+                  print(f"ok: {f}")
+              except Exception as e:
+                  print(f"FAIL: {f}: {e}"); errs += 1
+          sys.exit(1 if errs else 0)
+          PY
+
+  sigma-lint:
+    name: Sigma structural lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .github/scripts/sigma_lint.py detections/sigma
+
+  link-check:
+    name: Docs relative-link check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .github/scripts/check_links.py
+
+  # ---- Informational: environment-dependent, shown but non-blocking ----
+  suricata-test:
+    name: Suricata rule test (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Suricata
+        run: sudo apt-get update && sudo apt-get install -y suricata
+      - name: Test rules (-T) with site vars defined
+        run: |
+          suricata -T \
+            -S detections/suricata/egress-c2-heuristics.rules \
+            --set vars.address-groups.OT_NET="[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16]" \
+            --set vars.address-groups.DNS_SERVERS="[10.0.0.53]" \
+            -l /tmp || echo "::warning::suricata -T reported issues (see log; env-dependent)"
+
+  zeek-parse:
+    name: Zeek parse check (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container: zeek/zeek:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse core-only scripts (no plugin)
+        run: |
+          zeek -a detections/zeek/scripts/modbus-baseline.zeek || echo "::warning::modbus parse issue"
+          zeek -a detections/zeek/scripts/beacon-scoring.zeek || echo "::warning::beacon parse issue"
+      - name: Parse ICSNPP-dependent scripts (expected to need packages)
+        run: |
+          zeek -a detections/zeek/scripts/s7comm-monitor.zeek || echo "::warning::s7comm needs icsnpp-s7comm"
+          zeek -a detections/zeek/scripts/opcua-monitor.zeek || echo "::warning::opcua needs icsnpp-opcua-binary"

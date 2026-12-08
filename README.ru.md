@@ -1,5 +1,7 @@
 # ot-cybersec — Многоуровневая оборона OT/ICS
 
+[![CI](https://github.com/sergmudrea/ot-cybersec/actions/workflows/ci.yml/badge.svg)](https://github.com/sergmudrea/ot-cybersec/actions/workflows/ci.yml)
+
 *English version (primary): [README.md](README.md)*
 
 **Оборонительный** плейбук для промышленных сред (OT/ICS), построенный против
@@ -45,6 +47,7 @@
 - [`00-threat-model.md`](docs/00-threat-model.md) — пять эталонных противников → шесть классов возможностей; структурное преимущество защитника в OT.
 - [`layer-0…`](docs/layer-0-physical-isolation.md) … [`layer-6…`](docs/layer-6-monitoring-ir-resilience.md) — семь слоёв обороны.
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — матрица «возможность × слой» + на каком слое умирает каждый противник.
+- [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — контроли и детекты, сопоставленные с техниками MITRE ATT&CK for ICS.
 - [`ir-playbooks/`](docs/ir-playbooks/) — пять OT-безопасных IR-рунбуков:
   - [IR-01 Fronted C2 с инженерной станции](docs/ir-playbooks/ir-01-fronted-c2-from-ews.md) (CC-1)
   - [IR-02 DNS-TXT dead-drop C2](docs/ir-playbooks/ir-02-dns-txt-deaddrop.md) (CC-1)
@@ -71,6 +74,8 @@
 
 ### корень
 - [`init-repo.sh`](init-repo.sh) — локальный git init + push.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — область (только оборона), конвенции, CI, процесс PR.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — линт-гейты (YAML, JSON Schema, Sigma, ссылки) + информационные проверки Suricata/Zeek.
 
 ## Как этим пользоваться
 
@@ -95,7 +100,13 @@
 ## Привязка к стандартам
 
 IEC 62443 (зоны/кондуиты, уровни безопасности), NIS2, модель Purdue,
-MITRE ATT&CK for ICS. Сопоставь контроли со своими обязательствами.
+MITRE ATT&CK for ICS. Сопоставь контроли со своими обязательствами; маппинг на
+техники — в [`docs/attack-ics-mapping.md`](docs/attack-ics-mapping.md).
+
+## Контрибьютинг
+
+Оборонительные вклады приветствуются — см. [CONTRIBUTING.md](CONTRIBUTING.md). CI
+(гейты YAML/JSON/Sigma/ссылки) должен проходить; offensive-инструменты вне области.
 
 ## Лицензия
 
