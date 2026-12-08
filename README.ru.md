@@ -73,10 +73,14 @@
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — аудит изоляции/air-gap.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — чек-лист дизайна зон и кондуитов.
 
+### `onepager/` — executive-бриф для клиентов
+- [`onepager/index.html`](onepager/index.html) — автономный one-pager (печать в PDF): угроза, восемь слоёв, что делает OtSec. На GitHub Pages — по адресу `/onepager/`.
+
 ### корень
 - [`init-repo.sh`](init-repo.sh) — локальный git init + push.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — область (только оборона), конвенции, CI, процесс PR.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — линт-гейты (YAML, JSON Schema, Sigma, ссылки) + информационные проверки Suricata/Zeek.
+- [`_config.yml`](_config.yml) — конфиг GitHub Pages (Jekyll).
 
 ## Как этим пользоваться
 
@@ -103,6 +107,13 @@
 IEC 62443 (зоны/кондуиты, уровни безопасности), NIS2, модель Purdue,
 MITRE ATT&CK for ICS. Сопоставь контроли со своими обязательствами; маппинг на
 техники — в [`docs/attack-ics-mapping.md`](docs/attack-ics-mapping.md).
+
+## Сайт документации (GitHub Pages)
+
+Весь плейбук рендерится как сайт через Jekyll ([`_config.yml`](_config.yml)).
+Разовое включение: **Settings → Pages → Source: Deploy from a branch → ветка `main`,
+папка `/ (root)`**. Публикуется на `https://sergmudrea.github.io/ot-cybersec/`,
+executive-бриф — на `…/onepager/`.
 
 ## Контрибьютинг
 

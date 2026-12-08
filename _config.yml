@@ -1,0 +1,26 @@
+# GitHub Pages (Jekyll) configuration for ot-cybersec.
+# Serves the README as the home page and renders every doc under docs/.
+# GitHub Pages' default plugins (enabled automatically) handle the rest:
+#   - jekyll-readme-index    -> README.md becomes the site home page
+#   - jekyll-relative-links  -> relative *.md links are rewritten to page URLs
+#   - jekyll-optional-front-matter -> docs need no front matter to render
+#
+# To publish: repo Settings -> Pages -> Build and deployment ->
+#   Source: "Deploy from a branch", Branch: main, Folder: / (root). Save.
+# Site goes live at https://sergmudrea.github.io/ot-cybersec/
+
+title: ot-cybersec
+description: >-
+  OT/ICS Defense-in-Depth Playbook — defending industrial control systems
+  against AI-assisted offensive frameworks (fronted/dead-drop C2 swarms,
+  self-evolving loops, autonomous agents). Eight layers, L0–L7.
+theme: jekyll-theme-cayman
+
+# Keep non-content files out of the built site.
+exclude:
+  - init-repo.sh
+  - CONTRIBUTING.md
+  - LICENSE
+  - .yamllint
+  - .gitignore
+  - Gemfile

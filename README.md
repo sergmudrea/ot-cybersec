@@ -73,10 +73,14 @@ Start: [Threat model](docs/00-threat-model.md) →
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — isolation/air-gap verification audit.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — zones & conduits design checklist.
 
+### `onepager/` — client-facing executive brief
+- [`onepager/index.html`](onepager/index.html) — self-contained, print-to-PDF one-pager summarising the threat, the eight layers, and what OtSec delivers. Served at `/onepager/` on GitHub Pages.
+
 ### root
 - [`init-repo.sh`](init-repo.sh) — local git init + push helper.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — scope (defensive only), conventions, CI, PR process.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — lint gates (YAML, JSON Schema, Sigma, links) + informational Suricata/Zeek checks.
+- [`_config.yml`](_config.yml) — GitHub Pages (Jekyll) config.
 
 ## How to use this
 
@@ -103,6 +107,13 @@ Start: [Threat model](docs/00-threat-model.md) →
 IEC 62443 (zones/conduits, security levels), NIS2, Purdue reference model,
 MITRE ATT&CK for ICS. Map controls here to your applicable obligations; the
 technique mapping is in [`docs/attack-ics-mapping.md`](docs/attack-ics-mapping.md).
+
+## Documentation site (GitHub Pages)
+
+The whole playbook renders as a site via Jekyll ([`_config.yml`](_config.yml)).
+One-time enable: **Settings → Pages → Source: Deploy from a branch → Branch `main`,
+folder `/ (root)`**. It then publishes at `https://sergmudrea.github.io/ot-cybersec/`,
+with the executive one-pager at `…/onepager/`.
 
 ## Contributing
 

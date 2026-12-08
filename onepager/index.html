@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OT/ICS Defense-in-Depth — Executive Brief</title>
+<style>
+  :root{
+    --ink:#0f1720; --muted:#5a6773; --line:#d9e0e6; --bg:#ffffff;
+    --accent:#1f6feb; --accent-2:#b4540a; --ok:#116329; --panel:#f6f8fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#eef1f4;color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .sheet{max-width:960px;margin:24px auto;background:var(--bg);padding:34px 40px 30px;
+    box-shadow:0 2px 18px rgba(16,24,32,.12);border-radius:4px;}
+  header{display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:16px;gap:20px;}
+  h1{font-size:23px;margin:0 0 3px;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--accent);padding:4px 9px;border-radius:3px;white-space:nowrap}
+  h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+    margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  p{margin:0 0 9px}
+  .lede{font-size:15.5px;color:#26323c}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .cc{list-style:none;margin:0;padding:0;font-size:13px}
+  .cc li{padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+  .cc b{color:var(--accent-2);white-space:nowrap}
+  .layers{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px}
+  .lyr{display:flex;gap:9px;align-items:baseline;font-size:13px;padding:3px 0;
+    border-bottom:1px solid #eef1f4}
+  .lyr .tag{font-weight:800;color:#fff;background:var(--ink);border-radius:3px;
+    font-size:11px;padding:2px 6px;min-width:26px;text-align:center}
+  .lyr .t7{background:var(--accent-2)}
+  .lyr .name{font-weight:700}
+  .lyr .do{color:var(--muted)}
+  .deliver{columns:2;column-gap:26px;font-size:13px;margin:0;padding-left:18px}
+  .deliver li{margin:0 0 6px;break-inside:avoid}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 12px}
+  .kpi .n{font-size:20px;font-weight:800;color:var(--accent)}
+  .kpi .l{font-size:11px;color:var(--muted);line-height:1.3}
+  .thesis{background:var(--panel);border-left:4px solid var(--accent);padding:10px 14px;
+    border-radius:0 4px 4px 0;font-size:13.5px}
+  footer{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;
+    display:flex;justify-content:space-between;gap:16px;font-size:11.5px;color:var(--muted)}
+  footer b{color:var(--ink)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  @media(max-width:720px){.grid2,.layers,.kpis{grid-template-columns:1fr}.deliver{columns:1}}
+  @media print{
+    html,body{background:#fff}
+    .sheet{box-shadow:none;margin:0;max-width:none;padding:0 6mm}
+    @page{size:A4;margin:12mm}
+    h2{margin-top:12px}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div>
+      <h1>OT/ICS Defense-in-Depth</h1>
+      <p class="sub">Executive brief — defending industrial control systems against AI-assisted offensive frameworks</p>
+    </div>
+    <span class="badge">Defensive</span>
+  </header>
+
+  <p class="lede">Modern attack frameworks are decentralised, AI-driven, and <b>self-mutating</b>:
+  covert command-and-control hidden in normal web traffic, fileless agents that erase themselves,
+  and autonomous decision-making. Signature-based defense cannot keep up. This program defends by
+  <b>capability, not tool</b> — across eight layers, built on the one advantage industrial systems
+  have over IT: <b>determinism</b>. An OT network's "normal" is small, fixed, and enumerable, which
+  makes allowlisting and anomaly detection decisive here.</p>
+
+  <h2>What the adversary needs — and where it dies</h2>
+  <div class="grid2">
+    <ul class="cc">
+      <li><b>CC-1</b><span>Covert C2 over legit channels (fronted TLS, DNS, dead-drops) — <i>killed at L0–L2</i></span></li>
+      <li><b>CC-2</b><span>Fileless, self-destructing agents — <i>starved at L3, outlived by L6 evidence</i></span></li>
+      <li><b>CC-3</b><span>Pivoting / lateral movement — <i>contained at L1 conduits</i></span></li>
+    </ul>
+    <ul class="cc">
+      <li><b>CC-4</b><span>Signature-evading mutation — <i>beaten by L4 behaviour + L7 program</i></span></li>
+      <li><b>CC-5</b><span>Autonomous action — <i>gated at L5 (human + key-switch)</i></span></li>
+      <li><b>CC-6</b><span>LLM-driven orchestration — <i>severed from OT at L2 / L5</i></span></li>
+    </ul>
+  </div>
+
+  <h2>The eight layers (lower layers do more work)</h2>
+  <div class="layers">
+    <div class="lyr"><span class="tag">L0</span><span><span class="name">Physical isolation</span> · <span class="do">remove the path — air-gap, data diode, media discipline</span></span></div>
+    <div class="lyr"><span class="tag">L1</span><span><span class="name">Segmentation</span> · <span class="do">Purdue + IEC 62443 zones &amp; conduits</span></span></div>
+    <div class="lyr"><span class="tag">L2</span><span><span class="name">Egress &amp; C2 denial</span> · <span class="do">default-deny out; defeat fronting &amp; DNS C2</span></span></div>
+    <div class="lyr"><span class="tag">L3</span><span><span class="name">Host hardening</span> · <span class="do">application allowlisting; starve fileless agents</span></span></div>
+    <div class="lyr"><span class="tag">L4</span><span><span class="name">Behavioural detection</span> · <span class="do">spec-based protocol baselining</span></span></div>
+    <div class="lyr"><span class="tag">L5</span><span><span class="name">Agent governance</span> · <span class="do">human gate on irreversible actions; least authority</span></span></div>
+    <div class="lyr"><span class="tag">L6</span><span><span class="name">Monitoring &amp; IR</span> · <span class="do">off-host evidence; OT-safe response; recovery</span></span></div>
+    <div class="lyr"><span class="tag t7">L7</span><span><span class="name">Governance &amp; program</span> · <span class="do">CSMS, NIS2, people, supply chain, purple teaming</span></span></div>
+  </div>
+
+  <h2>What we deliver</h2>
+  <ul class="deliver">
+    <li>OT/ICS risk assessment &amp; zone/conduit design to <b>IEC 62443</b></li>
+    <li>Egress &amp; segmentation review — the controls that kill most C2</li>
+    <li>Host-hardening &amp; allowlisting baseline for HMIs/EWS/SCADA</li>
+    <li>Behavioural detection tuned to your plant (Modbus, S7, OPC UA)</li>
+    <li>Autonomous-agent / AI governance policy &amp; audit model</li>
+    <li>OT-safe incident-response runbooks + tabletop exercises</li>
+    <li><b>NIS2</b> obligation mapping &amp; evidence trail</li>
+    <li>Purple-team drills that measure the controls, not assume them</li>
+  </ul>
+
+  <h2>Program at a glance</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="n">8</div><div class="l">defense layers, L0–L7</div></div>
+    <div class="kpi"><div class="n">6</div><div class="l">adversary capability classes covered</div></div>
+    <div class="kpi"><div class="n">L0–L2</div><div class="l">where most of the threat class dies</div></div>
+    <div class="kpi"><div class="n">62443<br>NIS2</div><div class="l">standards alignment &amp; ATT&amp;CK for ICS mapping</div></div>
+  </div>
+
+  <h2 style="margin-top:16px">Guiding theses</h2>
+  <p class="thesis"><b>Determinism is the weapon.</b> Define what is normal and alert on everything
+  else — positive allowlisting beats blocklists against mutation. <b>Spend budget low:</b> a threat
+  killed at L0–L2 makes the upper layers verification, not the wall. <b>Safety leads response:</b>
+  contain at the conduit, capture memory before reboot, never trade process safety for speed.</p>
+
+  <footer>
+    <div><b>OtSec Consulting</b> — remote OT/ICS security · IEC 62443 &amp; NIS2 audits<br>
+      <span class="mono">github.com/sergmudrea/ot-cybersec</span></div>
+    <div style="text-align:right">Defensive use only · adapt to your own<br>risk assessment and safety requirements</div>
+  </footer>
+</div>
+</body>
+</html>
