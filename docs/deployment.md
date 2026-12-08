@@ -47,8 +47,14 @@ bash ot-cybersec/ai-defender/deploy/bootstrap-single-box.sh
 ```
 
 It installs nothing and touches no OT device; re-run it safely. On a box with no
-local model yet it still builds and triages, and tells you to pull one. (On a Windows
-workstation, run it inside **WSL** or a Linux VM — the farm nodes are Linux.)
+local model yet it still builds and triages, and tells you to pull one.
+
+On a **Windows** workstation, either run the above inside **WSL** / a Linux VM, or use
+the native PowerShell bootstrap (builds `ot-defender.exe` with your local Rust):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ai-defender\deploy\bootstrap-windows.ps1
+```
 
 Or do it by hand:
 

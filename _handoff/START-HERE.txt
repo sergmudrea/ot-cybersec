@@ -1,0 +1,38 @@
+OT-CYBERSEC — AI Defender, quick start on this Windows box
+==========================================================
+
+This folder has a one-file bootstrap. It clones the repo, builds a native
+ot-defender.exe with your local Rust, runs the demo triage, and checks for a
+local model. It installs nothing silently and never touches an OT device.
+
+RUN IT
+------
+1. Open PowerShell in THIS folder.
+2. Run:
+      powershell -ExecutionPolicy Bypass -File .\bootstrap-windows.ps1
+
+WHAT YOU NEED
+-------------
+- Rust (cargo):  https://rustup.rs   (run rustup-init.exe, reopen the shell)
+- Git:           https://git-scm.com/download/win
+- (optional) Ollama for the AI advisor: https://ollama.com
+      then:  ollama pull llama3.1:8b
+
+WHAT YOU GET
+------------
+- ot-cybersec\ai-defender\prototype\target\debug\ot-defender.exe
+- otc-candidates.json  (the triaged incidents from the sample telemetry)
+
+THE THREE SUBCOMMANDS (the loop)
+--------------------------------
+  ot-defender.exe triage   <events.jsonl ...>   -> approval-queue items
+  ot-defender.exe escalate <queue.json>         -> email notices (unanswered+rising)
+  ot-defender.exe learn    <decisions.json>     -> human-approved tuning proposals
+
+NOTES
+-----
+- Run in a lab / on a traffic mirror, read-only, inside the IDMZ. Never on a
+  production OT network, and never with a path that can act on control/safety.
+- For the farm (Linux nodes/VMs) use ai-defender/deploy/bootstrap-single-box.sh
+  and docs/deployment.md.
+- Repo: https://github.com/sergmudrea/ot-cybersec
