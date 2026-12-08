@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the OT Defender escalation check every minute
+Documentation=https://github.com/sergmudrea/ot-cybersec
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=15s
+Unit=ot-defender-escalate.service
+
+[Install]
+WantedBy=timers.target

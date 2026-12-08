@@ -92,6 +92,7 @@ telemetry → pipeline (triage) → advisor (assess) → approval queue → HUMA
 - [`skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — Phase 2 roadmap (bounded IDMZ containment).
 - [`config/`](ai-defender/config/model-backend.example.yaml) — model backend + pipeline (enrichment, escalation, learning); [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — approval item, [escalation notice](ai-defender/schemas/escalation-notice.schema.json), [tuning proposal](ai-defender/schemas/tuning-proposal.schema.json).
 - [`prototype/`](ai-defender/prototype/README.md) — runnable **Rust** loop: `triage` / `escalate` / `learn`. Learning never self-applies (human-approved); escalation emails the admin but never acts on OT.
+- [`deploy/`](ai-defender/deploy/) + [`docs/deployment.md`](docs/deployment.md) — bring-up runbook (one machine → farm), connecting a local model, escalation via systemd.
 
 ### `onepager/` — client-facing executive brief
 - [`onepager/index.html`](onepager/index.html) — self-contained, print-to-PDF one-pager summarising the threat, the eight layers, and what OtSec delivers. Served at `/onepager/` on GitHub Pages.

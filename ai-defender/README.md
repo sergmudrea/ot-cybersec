@@ -46,6 +46,9 @@ telemetry → pipeline (triage) → advisor (assess) → approval queue → HUMA
 
 Runnable in [`prototype/`](prototype/README.md): `triage` / `escalate` / `learn`.
 
+**Stand it up:** [`docs/deployment.md`](../docs/deployment.md) — one machine → farm,
+including connecting a local model. Glue scripts in [`deploy/`](deploy/).
+
 ## Model backend (hybrid, selectable)
 
 Local / external API / both — see [`config/model-backend.example.yaml`](config/model-backend.example.yaml).

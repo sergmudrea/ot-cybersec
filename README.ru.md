@@ -90,6 +90,7 @@
 - [`skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — фаза 2, роадмап (ограниченный контейнмент в IDMZ).
 - [`config/`](ai-defender/config/model-backend.example.yaml) — бэкенд модели + конвейер (обогащение, эскалация, обучение); [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — элемент очереди, [эскалация](ai-defender/schemas/escalation-notice.schema.json), [предложение тюнинга](ai-defender/schemas/tuning-proposal.schema.json).
 - [`prototype/`](ai-defender/prototype/README.md) — рабочий цикл на **Rust**: `triage` / `escalate` / `learn`. Обучение не применяется само (одобряет человек); эскалация шлёт письмо, но не трогает OT.
+- [`deploy/`](ai-defender/deploy/) + [`docs/deployment.md`](docs/deployment.md) — runbook развёртывания (один комп → ферма), подключение локальной модели, эскалация через systemd.
 
 ### `onepager/` — executive-бриф для клиентов
 - [`onepager/index.html`](onepager/index.html) — автономный one-pager (печать в PDF): угроза, восемь слоёв, что делает OtSec. На GitHub Pages — по адресу `/onepager/`.

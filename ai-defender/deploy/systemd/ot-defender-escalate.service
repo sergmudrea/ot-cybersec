@@ -1,0 +1,17 @@
+[Unit]
+Description=OT Defender — escalation check (email unanswered rising incidents)
+Documentation=https://github.com/sergmudrea/ot-cybersec
+
+[Service]
+Type=oneshot
+# Run as a low-privilege user; the service only reads the queue and sends mail.
+User=ot-defender
+Environment=OT_QUEUE=/var/lib/ot-defender/queue.json
+Environment=OT_SECOPS_EMAIL=secops@example.com
+Environment=OT_MAILER=msmtp -t
+ExecStart=/opt/ot-cybersec/ai-defender/deploy/send-escalations.sh
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ot-defender
+PrivateTmp=true
