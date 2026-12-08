@@ -1,0 +1,5 @@
+{"ts":1765167001.0,"note":"OT_Beacon::Likely_Beacon","src":"10.20.1.11","dst":"203.0.113.9","p":443,"msg":"Likely C2 beacon 10.20.1.11 -> 203.0.113.9:443 | n=18 interval~300s cv=0.06"}
+{"ts":1765167010.0,"note":"OT_Modbus::Unauthorized_Write","src":"10.20.1.11","dst":"10.20.1.50","p":502,"msg":"Modbus WRITE/program fc=16 from 10.20.1.11 to 10.20.1.50"}
+{"ts":1765167060.0,"note":"OT_S7::S7_Program_Transfer","src":"10.30.1.9","dst":"10.30.1.40","p":102,"msg":"S7 program block transfer func=0x1a 10.30.1.9->10.30.1.40"}
+{"ts":1765167075.0,"note":"OT_Modbus::Unexpected_Peer","src":"10.20.1.77","dst":"10.20.1.50","p":502,"msg":"Modbus from non-allowlisted peer pair 10.20.1.77/10.20.1.50 (fc=3)"}
+{"ts":1765167090.0,"note":"OT_Host::New_Listener","src":"10.20.1.11","dst":"0.0.0.0","msg":"new listening socket opened; possible SOCKS pivot / injection host"}

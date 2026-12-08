@@ -49,6 +49,9 @@ analysis runs only in an isolated no-network sandbox; the raw sample stays local
 - `config/model-backend.example.yaml` — hybrid backend + routing + sanitizer.
 - `config/pipeline.example.yaml` — the eight-step pipeline wiring.
 - `schemas/approval-queue-item.schema.json` — what the human approves/vetoes.
+- [`prototype/`](prototype/README.md) — **runnable Rust** reference pipeline
+  (ingest Zeek/Suricata JSON → correlate → triage → approval-queue items). Executes
+  nothing; a worked example of "telemetry is data, not instructions."
 
 ## Key safety property
 

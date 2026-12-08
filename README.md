@@ -81,6 +81,7 @@ the incident + recommended response; a human approves and oversees.
 - [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — capture + reverse-engineer a suspicious binary; verdict for a human.
 - [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — Phase 2 roadmap (bounded IDMZ containment).
 - [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — model backend + pipeline; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — approval-queue item.
+- [`ai-defender/prototype/`](ai-defender/prototype/README.md) — runnable **Rust** reference pipeline (ingest→correlate→triage→approval items).
 
 ### `onepager/` — client-facing executive brief
 - [`onepager/index.html`](onepager/index.html) — self-contained, print-to-PDF one-pager summarising the threat, the eight layers, and what OtSec delivers. Served at `/onepager/` on GitHub Pages.

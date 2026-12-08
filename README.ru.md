@@ -80,6 +80,7 @@
 - [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — снять и реверснуть подозрительный бинарник; вердикт для человека.
 - [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — фаза 2, роадмап (ограниченный контейнмент в IDMZ).
 - [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — бэкенд модели + конвейер; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — элемент очереди одобрения.
+- [`ai-defender/prototype/`](ai-defender/prototype/README.md) — рабочий прототип конвейера на **Rust** (ingest→корреляция→триаж→элементы очереди).
 
 ### `onepager/` — executive-бриф для клиентов
 - [`onepager/index.html`](onepager/index.html) — автономный one-pager (печать в PDF): угроза, восемь слоёв, что делает OtSec. На GitHub Pages — по адресу `/onepager/`.

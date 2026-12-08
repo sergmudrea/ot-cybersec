@@ -69,6 +69,18 @@ jobs:
           python-version: "3.12"
       - run: python .github/scripts/check_links.py
 
+  rust-prototype:
+    name: Rust prototype build + run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ai-defender/prototype
+        run: cargo build
+      - name: Run on samples
+        working-directory: ai-defender/prototype
+        run: ./target/debug/ot-defender samples/suricata-eve.jsonl samples/zeek-notice.jsonl > /dev/null
+
   # ---- Informational: environment-dependent, shown but non-blocking ----
   suricata-test:
     name: Suricata rule test (informational)

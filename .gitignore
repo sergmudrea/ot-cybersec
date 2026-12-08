@@ -12,3 +12,7 @@ local/
 baselines/
 *.local.yml
 *.local.rules
+
+# Rust build artifacts
+/ai-defender/prototype/target/
+Cargo.lock
