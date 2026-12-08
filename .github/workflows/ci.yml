@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install yamllint
-      - run: yamllint -c .yamllint detections/sigma policies
+      - run: yamllint -c .yamllint detections/sigma policies ai-defender/config
 
   json-schema:
     name: JSON Schema validity (policies)
@@ -31,13 +31,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema
-      - name: Validate every policies/*.json as a JSON Schema
+      - name: Validate every *.json schema (policies + ai-defender)
         run: |
           python - <<'PY'
           import json, pathlib, sys
           from jsonschema import Draft202012Validator
           errs = 0
-          for f in pathlib.Path("policies").rglob("*.json"):
+          targets = list(pathlib.Path("policies").rglob("*.json")) + \
+                    list(pathlib.Path("ai-defender").rglob("*.json"))
+          for f in targets:
               try:
                   schema = json.load(open(f))
                   Draft202012Validator.check_schema(schema)

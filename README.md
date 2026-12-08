@@ -73,6 +73,15 @@ Start: [Threat model](docs/00-threat-model.md) →
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — isolation/air-gap verification audit.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — zones & conduits design checklist.
 
+### `ai-defender/` — the AI defender ("the reflector")
+Automation layer for L4/L6, governed by L5. Does detect→correlate→triage and drafts
+the incident + recommended response; a human approves and oversees.
+- [`docs/ai-defender.md`](docs/ai-defender.md) — architecture (phased autonomy, hybrid local/external model with a data-class gate, pipeline, the AI's own threat model incl. prompt-injection via telemetry).
+- [`ai-defender/skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — Phase 1 advisor (alert-only).
+- [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — capture + reverse-engineer a suspicious binary; verdict for a human.
+- [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — Phase 2 roadmap (bounded IDMZ containment).
+- [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — model backend + pipeline; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — approval-queue item.
+
 ### `onepager/` — client-facing executive brief
 - [`onepager/index.html`](onepager/index.html) — self-contained, print-to-PDF one-pager summarising the threat, the eight layers, and what OtSec delivers. Served at `/onepager/` on GitHub Pages.
 

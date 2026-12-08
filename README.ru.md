@@ -73,6 +73,14 @@
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — аудит изоляции/air-gap.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — чек-лист дизайна зон и кондуитов.
 
+### `ai-defender/` — ИИ-отражатель
+Слой автоматики для L4/L6 под управлением L5. Делает детект→корреляцию→триаж и готовит черновик инцидента + рекомендованный ответ; человек одобряет и контролирует.
+- [`docs/ai-defender.md`](docs/ai-defender.md) — архитектура (поэтапная автономия, гибридная локальная/внешняя модель с data-class gate, конвейер, модель угроз для самого ИИ, включая prompt-injection через телеметрию).
+- [`ai-defender/skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — фаза 1, советник (alert-only).
+- [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — снять и реверснуть подозрительный бинарник; вердикт для человека.
+- [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — фаза 2, роадмап (ограниченный контейнмент в IDMZ).
+- [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — бэкенд модели + конвейер; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — элемент очереди одобрения.
+
 ### `onepager/` — executive-бриф для клиентов
 - [`onepager/index.html`](onepager/index.html) — автономный one-pager (печать в PDF): угроза, восемь слоёв, что делает OtSec. На GitHub Pages — по адресу `/onepager/`.
 

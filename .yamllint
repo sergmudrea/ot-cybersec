@@ -4,6 +4,7 @@ extends: relaxed
 
 rules:
   line-length: disable        # mapping tables and descriptions run long
+  colons: disable             # we align inline comments after values
   document-start: disable     # Sigma rules don't require a leading '---'
   comments:
     min-spaces-from-content: 1

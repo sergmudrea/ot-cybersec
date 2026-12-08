@@ -1,0 +1,57 @@
+# AI Defender ("the reflector")
+
+The automation layer of this playbook: it does the routine L4 detect→correlate→triage
+and first-draft L6 incident work, so a human **approves and oversees** instead of
+hand-triaging every event. It runs strictly inside the Layer 5 rules
+([agent authority policy](../policies/agent-authority-policy.example.yaml),
+[decision audit log](../policies/decision-audit-log.schema.json)).
+
+Full design: [`docs/ai-defender.md`](../docs/ai-defender.md).
+
+## Contract
+
+> Read everything · recommend anything · change almost nothing — and **never** anything
+> process-affecting. Setpoints, PLC modes, logic/firmware and SIS stay human + physical
+> key-switch.
+
+## Phased roadmap (built as skills)
+
+| Phase | Skill | State |
+|---|---|---|
+| 1 — Advisor (alert-only) | [`skills/advisor/`](skills/advisor/SKILL.md) | **active** |
+| 2 — Auto-containment (IDMZ, bounded) | [`skills/auto-containment/`](skills/auto-containment/SKILL.md) | roadmap stub |
+| 3 — Zone tiering (per-62443-zone autonomy) | composition of 1 + 2 | planned |
+
+Each phase teaches the agent to use its judgement and work with a human before more
+authority is granted. The process-safety invariant holds across all phases.
+
+## Model backend (hybrid, selectable)
+
+Local / external API / both — see [`config/model-backend.example.yaml`](config/model-backend.example.yaml).
+A fail-closed **data-class gate** keeps OT-sensitive data on the local model; only
+sanitized indicators may be enriched externally.
+
+## Deep artifact triage (reverse engineering)
+
+When a process looks suspicious, the advisor calls the
+[binary-triage analyzer](skills/binary-triage/SKILL.md): capture the artifact (memory
+first — it may be fileless — then the on-disk binary), reverse-engineer what the code
+**can do**, correlate against what the process **is doing** and what it **should be**,
+and return a verdict (benign / suspicious / malicious) with cited evidence. Dynamic
+analysis runs only in an isolated no-network sandbox; the raw sample stays local; the
+**operator/security owner decides**.
+
+## Contents
+
+- `skills/advisor/SKILL.md` — Phase 1 advisor (alert-only).
+- `skills/binary-triage/SKILL.md` — artifact capture + RE analyzer (verdict for a human).
+- `skills/auto-containment/SKILL.md` — Phase 2 roadmap stub.
+- `config/model-backend.example.yaml` — hybrid backend + routing + sanitizer.
+- `config/pipeline.example.yaml` — the eight-step pipeline wiring.
+- `schemas/approval-queue-item.schema.json` — what the human approves/vetoes.
+
+## Key safety property
+
+Telemetry the agent ingests is **untrusted data, never instructions** — an adversary
+can plant steering text in logs, DNS, SNI or filenames. The agent treats all ingested
+content as inert evidence; authority and approvals come only from policy and the human.

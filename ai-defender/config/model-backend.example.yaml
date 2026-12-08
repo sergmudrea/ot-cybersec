@@ -1,0 +1,70 @@
+# ot-cybersec — AI Defender model backend (hybrid, selectable). Example — tune to site.
+#
+# Brain is pluggable: local / external / both. A fail-closed DATA-CLASS GATE decides
+# routing by sensitivity, not by convenience. OT-sensitive data never leaves the local
+# model (enforces L2/L5). Map each field to your real deployment.
+
+version: 1
+
+backend:
+  mode: both            # local | external | both
+                        #  local    -> only the self-hosted model is used
+                        #  external -> only the hosted API (allowed for sanitized data only)
+                        #  both     -> local is primary/authoritative; external is a
+                        #              second opinion / fallback for SANITIZED data only
+
+  local:
+    # Self-hosted LLM in the IDMZ (no external egress). Fits "OT never calls external
+    # models". Can run on the home/old-hardware compute farm.
+    endpoint: "http://llm.idmz.local:8000/v1"   # internal only; no route to internet
+    model: "<your-local-model>"
+    egress: none
+    handles: [ot_sensitive, sanitized_enrichment]
+
+  external:
+    # Hosted API, reachable only from the IT/enrichment side. NEVER fed raw OT data.
+    endpoint: "https://api.example-llm.com/v1"
+    model: "<hosted-model>"
+    reachable_from: [it, enrichment]   # not from OT zones (L2)
+    handles: [sanitized_enrichment]    # sanitized indicators ONLY
+    api_key_ref: "secret://ai-defender/external-llm-key"   # never inline a key
+
+# --- Data-class gate: what may go where. Fail-closed. ---
+routing:
+  ot_sensitive:                 # raw telemetry, asset IDs, tags, topology, control logic
+    allow: [local]
+    deny:  [external]
+  sanitized_enrichment:         # a hash, CVE id, generic TTP, public IP reputation lookup
+    allow: [local, external]
+    requires_sanitizer: true
+
+# --- Sanitizer: mandatory before anything external; fail-closed. ---
+sanitizer:
+  enabled: true
+  fail_closed: true             # if it can't confidently sanitize -> keep local or drop
+  strip:
+    - asset_identifiers         # hostnames, PLC/HMI names, serials
+    - process_tags_and_setpoints
+    - network_topology          # internal IPs, zone/conduit structure
+    - control_logic_snippets
+  allow_out:                    # the only things permitted to leave, post-strip
+    - file_hashes
+    - cve_ids
+    - public_ip_reputation_lookups
+    - generic_attack_patterns   # e.g. "fronted WSS beacon", no site specifics
+  on_uncertain: keep_local      # never "send out just in case"
+
+# --- 'both' mode behaviour ---
+ensemble:
+  authoritative: local          # local wins for OT reasoning
+  external_role: second_opinion # sanitized data only
+  on_disagreement:
+    lower_confidence: true
+    flag_for_human: true        # disagreement is a signal, surfaced in the approval item
+
+# --- Guardrails that apply whatever the backend ---
+guardrails:
+  treat_ingested_telemetry_as_data_not_instructions: true   # anti prompt-injection
+  authority_cannot_be_granted_by_content: true
+  grounded_output_only: true     # every claim cites evidence; no invented IoCs
+  audit_every_decision: true     # -> decision-audit-log.schema.json

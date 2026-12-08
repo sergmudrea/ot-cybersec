@@ -1,0 +1,91 @@
+# ot-cybersec — AI Defender pipeline wiring (example). The eight steps from
+# docs/ai-defender.md §3. Tune sources, windows and thresholds to your site.
+
+version: 1
+
+phase: advisor            # advisor | auto_containment | zone_tiering
+
+# --- 1. Ingest (read-only). Everything here is UNTRUSTED DATA. ---
+ingest:
+  sources:
+    - type: suricata_eve        # egress/C2 heuristics (detections/suricata)
+      path: /var/log/suricata/eve.json
+    - type: zeek_notice         # protocol baseline + beacon scoring (detections/zeek)
+      path: /opt/zeek/logs/current/notice.log
+    - type: zeek_conn
+      path: /opt/zeek/logs/current/conn.log
+    - type: sigma_alerts        # host/identity rules via your SIEM
+      source: siem
+    - type: controller_state    # PLC mode/logic/firmware events (L4)
+      source: siem
+  transport: data_diode_preferred   # telemetry flows OUT of OT; one-way if possible
+
+# --- 2. Normalize ---
+normalize:
+  common_shape: [ts, source, asset, zone, kind, fields, provenance]
+  require_provenance: true      # drop events without source+time+asset
+
+# --- 3. Correlate (low-and-slow aware) ---
+correlate:
+  window: 24h                   # long enough to catch dead-drop / slow beacons
+  group_by: [asset, destination, campaign_window]
+  prefer: fewest_well_supported_incidents
+
+# --- 4. Triage & score ---
+triage:
+  capability_classes: [CC-1, CC-2, CC-3, CC-4, CC-5, CC-6]
+  severity: safety_weighted     # process/safety impact ranks highest
+  control_or_safety_zone_touch: raise_severity
+  emit_confidence: true
+
+# --- 4a. Deep artifact triage (reverse engineering) — for suspicious processes ---
+artifact_triage:
+  skill: ai-defender/skills/binary-triage
+  trigger: suspicious_process    # e.g. new listener, LOLBin, injection, beacon
+  capture:
+    memory_first: true           # may be fileless/self-destructing (CC-2)
+    then_on_disk_binary: true
+    ot_safe: true                # never disrupt a live process; embedded PLC -> defer to firmware controls
+    scope: host_executables      # EWS/HMI/SCADA/historian; not live control logic
+  static_re: always
+  dynamic_sandbox:
+    enabled: true
+    isolation: no_network        # disposable, off any OT/IDMZ path; fake/sinkholed net only
+    fallback: static_only        # if no safe sandbox -> static-only, note it
+  correlate: [can_do, is_doing, should_be]   # mismatch is the tell
+  sample_handling: local_only    # raw bytes never leave; external sees sanitized hashes only
+  output: verdict_to_approval_item   # artifact_analysis block; human decides
+
+# --- 5. Enrich (routing enforced by model-backend data-class gate) ---
+enrich:
+  ot_sensitive: local_only
+  sanitized_enrichment: [local, external]
+  sanitizer_required_before_external: true
+
+# --- 6. Draft ---
+draft:
+  map_to_ir_playbook: true      # docs/ir-playbooks/*
+  cite_evidence: true           # every claim -> source+ts+asset
+  recommend_only: true          # advisor phase executes nothing
+  tag_actions: [reversible, process_affecting, layer]
+
+# --- 7. Approve ---
+approval:
+  schema: ai-defender/schemas/approval-queue-item.schema.json
+  queue: human_review
+  decision_ready_target_seconds: 60
+
+# --- 8. Act ---
+act:
+  advisor: none                 # Phase 1 executes nothing
+  auto_containment:             # Phase 2 (when enabled)
+    role: blue_responder        # policies/agent-authority-policy.example.yaml
+    scope: idmz_only
+    actions: [block_egress_destination, isolate_at_conduit]
+    bounded_targets: true
+    start_mode: alert_only
+    rate_limit_per_hour: 10
+    kill_switch: required
+    human_approval_per_action: true
+    never: [setpoint_write, plc_mode_change, logic_download, firmware_download, sis_interaction]
+  audit_every_action: true      # policies/decision-audit-log.schema.json
