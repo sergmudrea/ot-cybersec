@@ -7,6 +7,42 @@
 
 use crate::correlate::Group;
 use crate::model::*;
+use std::collections::BTreeSet;
+
+/// Beacon-fragmentation signal: discovery/presence beacons ("I'm here") whose payload
+/// CHANGES across otherwise-identical advertisements are a covert reassembly channel —
+/// a malicious receiver accumulates the leftover bytes fragment-by-fragment, and a
+/// final beacon can carry a "run" trigger. We only DETECT the pattern; we never
+/// reassemble or act. Returns (note, escalate_to_critical).
+fn ble_fragment_signal(g: &Group) -> Option<(String, bool)> {
+    let advs: Vec<String> = g
+        .events
+        .iter()
+        .filter(|e| e.detail.to_lowercase().contains("adv"))
+        .map(|e| e.detail.clone())
+        .collect();
+    let distinct: usize = advs.iter().collect::<BTreeSet<_>>().len();
+    let trigger = g.events.iter().any(|e| {
+        let d = e.detail.to_lowercase();
+        d.contains("trigger") || d.contains(" run") || d.contains("execute") || d.contains("gatt_write")
+    });
+    // Many presence beacons, or beacons whose payload keeps changing, = accumulation.
+    let frag = advs.len() >= 3 || distinct >= 3;
+    if !frag && !trigger {
+        return None;
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if frag {
+        parts.push(format!(
+            "staged fragment-accumulation across {} presence beacons (possible covert reassembly channel)",
+            advs.len()
+        ));
+    }
+    if trigger {
+        parts.push("a trigger/execute marker is present (possible 'run' command in a final beacon)".to_string());
+    }
+    Some((format!(" Pattern: {}.", parts.join("; ")), trigger))
+}
 
 /// Returns (cc, severity, ir_playbook, assessment, actions).
 fn classify(blob: &str, zone: &str, is_ble: bool) -> (String, String, String, String, Vec<Action>) {
@@ -166,7 +202,15 @@ pub fn triage(idx: usize, g: &Group) -> ApprovalItem {
         .to_lowercase();
 
     let is_ble = g.events.iter().any(|e| e.source == "ble");
-    let (cc, sev, pb, assessment, actions) = classify(&blob, &g.zone, is_ble);
+    let (cc, mut sev, pb, mut assessment, actions) = classify(&blob, &g.zone, is_ble);
+    if is_ble {
+        if let Some((note, escalate)) = ble_fragment_signal(g) {
+            assessment.push_str(&note);
+            if escalate {
+                sev = "critical".into();
+            }
+        }
+    }
     let n = g.events.len();
     let confidence = (0.40 + 0.15 * n as f64).min(0.95);
 

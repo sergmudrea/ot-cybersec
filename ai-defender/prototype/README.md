@@ -22,6 +22,8 @@ cargo build
 ./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl
 #   (RF/BLE out-of-band example — classified CC-7)
 ./target/debug/ot-defender triage samples/ble-scan.jsonl
+#   (beacon-fragmentation covert channel — CC-7 escalated to critical on the trigger)
+./target/debug/ot-defender triage samples/ble-beacon-fragments.jsonl
 
 # 2) escalate: email the admin when a rising incident sits unanswered
 ./target/debug/ot-defender escalate samples/queue.sample.json

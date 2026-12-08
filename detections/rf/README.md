@@ -22,6 +22,23 @@ Capture a clean window, enumerate the known radios, then alert on anything outsi
 - **Fragmentation** — manufacturer-data that reassembles across many advertisements.
 - **In-facility RSSI** — signal strong enough to be inside the perimeter.
 
+### Beacon-fragmentation channel (the key pattern)
+Presence beacons ("I'm here") should be **static** per device. The covert channel hides
+a changing fragment in each one and reassembles on the receiver. Detect it by:
+
+- **Mutating payload across identical beacons** — same address/type, but the
+  manufacturer-specific / vendor-IE bytes change every interval. A legitimate beacon's
+  payload does not drift; a drifting one is a fragment stream.
+- **Long fragment sequence** — one source emitting many presence beacons with changing
+  payloads (the pipeline flags staged fragment-accumulation at ≥3).
+- **A "trigger" frame** — a final beacon that differs in shape/flags (the assembled
+  payload's run command) → escalate to critical.
+- **Static-field entropy** — high entropy in fields that are normally fixed.
+
+Host-side companion check (L3): on receivers, alert on any process that subscribes to
+**raw advertising reports** (raw HCI / scan callbacks) and keeps per-source state — that
+is the reassembly handler the attack needs. No handler, no reassembly.
+
 ## Feed the pipeline
 Emit each finding as a JSON-lines record the AI Defender ingests (`type:"ble"`); it
 classifies them **CC-7** and drafts [IR-06](../../docs/ir-playbooks/ir-06-rf-ble-covert-channel.md).

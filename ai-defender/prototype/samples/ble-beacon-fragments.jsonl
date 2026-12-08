@@ -1,0 +1,4 @@
+{"type":"ble","ts":"2026-12-08T04:30:00Z","scanner":"rf-sensor-cell2","addr":"DE:AD:BE:EF:00:11","name":"","rssi":-49,"adv_interval_ms":10000,"event":"adv","note":"presence beacon, mfg_data frag 01/xx"}
+{"type":"ble","ts":"2026-12-08T04:30:10Z","scanner":"rf-sensor-cell2","addr":"DE:AD:BE:EF:00:11","name":"","rssi":-49,"adv_interval_ms":10000,"event":"adv","note":"presence beacon, mfg_data frag 02/xx (payload changed)"}
+{"type":"ble","ts":"2026-12-08T04:30:20Z","scanner":"rf-sensor-cell2","addr":"DE:AD:BE:EF:00:11","name":"","rssi":-49,"adv_interval_ms":10000,"event":"adv","note":"presence beacon, mfg_data frag 03/xx (payload changed)"}
+{"type":"ble","ts":"2026-12-08T04:30:30Z","scanner":"rf-sensor-cell2","addr":"DE:AD:BE:EF:00:11","name":"","rssi":-49,"adv_interval_ms":10000,"event":"adv","note":"presence beacon, final frag with trigger/run marker"}

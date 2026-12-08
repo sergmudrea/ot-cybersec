@@ -59,6 +59,41 @@ You need a radio sensor (a BLE-capable adapter or SDR) per sensitive cell. Basel
 See [`../detections/rf/README.md`](../detections/rf/README.md). Scan events feed the AI
 Defender as `type:"ble"` records; the pipeline classifies them CC-7.
 
+## The beacon-fragmentation covert channel
+
+The hardest variant doesn't open an obvious connection at all. Every device
+periodically broadcasts a **discovery / presence beacon** ("I'm here") — BLE
+advertising, classic-BT EIR, Wi-Fi probe/beacon vendor IEs, even IR discovery. Those
+frames have spare/vendor fields. The technique:
+
+1. A tiny **fragment** is tucked into each presence beacon's spare bytes.
+2. On the receiving host, a **malicious handler** keeps the leftover bytes it "doesn't
+   know what to do with" and **accumulates** them, beacon after beacon.
+3. Fragment by fragment a full payload is reassembled; a **final beacon** carries a
+   **"run" trigger** that starts it.
+
+No session, no egress, low-and-slow, spread across normal-looking "hello" traffic.
+
+**Where it actually breaks — the receiver.** In a correct stack, unknown advertising
+bytes are **discarded**. The attack *requires a cooperating handler* on the receiver
+that persists and reassembles fragments. So defense is three independent cuts, any one
+of which kills it:
+
+- **Carrier (L0):** no radio → no beacons to ride. Disable/remove radios in OT zones.
+- **Handler (L3):** no process may subscribe to raw advertising reports and accumulate
+  state. Application allowlisting + EDR alert on anything reading raw HCI/advertising
+  data. The handler is itself a fileless agent (CC-2) that needs the radio (CC-7) —
+  kill it like any unauthorized executable.
+- **Pattern (L4):** a presence beacon whose **payload changes across otherwise-identical
+  advertisements** is the tell — plus a source emitting a long fragment sequence and a
+  final trigger. The pipeline flags staged fragment-accumulation and raises a trigger
+  beacon to **critical** (`type:"ble"` events; see the prototype sample
+  `ble-beacon-fragments.jsonl`).
+
+The reassembly happens on the receiver, so this is also why L3 host hardening matters
+as much as spectrum monitoring: even if you miss the RF, a host with no handler and no
+unauthorized execution has nothing to assemble or run.
+
 ## Containment is physical (and OT-safe)
 
 You can't "block a packet" here. Contain by: disabling the radio on the bridging host,
