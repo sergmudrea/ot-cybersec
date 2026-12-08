@@ -1,0 +1,39 @@
+title: Script Host / LOLBin Execution on OT Endpoint
+id: a1f0c3e2-0002-4a10-9c21-ot-lolbin
+status: experimental
+description: >
+  HMI/EWS roles do not normally run script hosts or download LOLBins. Execution of
+  these is a strong indicator of fileless agent staging (CC-2) or mutation-delivered
+  tooling (CC-4). Positive-allowlist the host; this rule catches the exceptions.
+references:
+  - docs/layer-3-host-hardening.md
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  tools:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\regsvr32.exe'
+      - '\rundll32.exe'
+      - '\bitsadmin.exe'
+      - '\certutil.exe'
+      - '\curl.exe'
+  condition: tools
+fields:
+  - ComputerName
+  - User
+  - Image
+  - CommandLine
+  - ParentImage
+falsepositives:
+  - Approved admin/maintenance activity from the IDMZ jump host only.
+level: high
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - ics

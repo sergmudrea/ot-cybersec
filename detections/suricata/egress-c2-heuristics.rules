@@ -1,0 +1,22 @@
+# Suricata — OT egress / C2 heuristics (Layer 2)
+# These are HEURISTICS to tune to your baseline, not drop-in blocklists.
+# In OT the real control is default-deny egress; these catch what shouldn't exist.
+# $OT_NET = your OT zones; $DNS_SRV = sanctioned internal resolvers.
+
+# --- 1. Any TLS leaving OT to the internet is suspect (there should be ~none) ---
+alert tls $OT_NET any -> $EXTERNAL_NET any (msg:"OT-EGRESS TLS from OT zone to Internet (policy: should be denied)"; flow:established,to_server; tls.sni; sid:9000001; rev:1;)
+
+# --- 2. DNS to a non-sanctioned resolver (control-plane via DNS, CC-1) ---
+alert dns $OT_NET any -> !$DNS_SRV 53 (msg:"OT-EGRESS DNS to non-sanctioned resolver"; sid:9000002; rev:1;)
+
+# --- 3. Large / frequent TXT answers — possible DNS tunneling (Hive dead-drop) ---
+# Tune count/seconds to your baseline; TXT is rare in OT.
+alert dns $DNS_SRV 53 -> $OT_NET any (msg:"OT-EGRESS High-volume DNS TXT responses (possible tunnel)"; dns.query; dns.rrtype:TXT; threshold:type both,track by_dst,count 20,seconds 60; sid:9000003; rev:1;)
+
+# --- 4. Connections to paste / raw-git / messenger infra from OT (dead-drop C2) ---
+# Prefer category-blocking at the proxy; this flags any leakage by SNI.
+alert tls $OT_NET any -> $EXTERNAL_NET any (msg:"OT-EGRESS SNI to paste/raw-git/messenger infra"; tls.sni; pcre:"/(gist\.github|raw\.githubusercontent|pastebin|hastebin|t\.me|api\.telegram|discord(app)?\.com)/i"; sid:9000004; rev:1;)
+
+# --- 5. Long-lived low-volume session (WSS keep-alive beacon shape) ---
+# Flow-based; pair with external beacon-scoring on conn logs (see zeek/).
+alert tcp $OT_NET any -> $EXTERNAL_NET 443 (msg:"OT-EGRESS Long-lived session to Internet:443 (beacon shape)"; flow:established; flowbits:noalert; sid:9000005; rev:1;)

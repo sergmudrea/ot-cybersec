@@ -1,0 +1,33 @@
+title: New Listening Socket / Outbound Destination on OT Host (Possible Pivot)
+id: a1f0c3e2-0003-4a10-9c21-ot-pivot
+status: experimental
+description: >
+  A SOCKS5 pivot (CC-3) opens a local listener and/or a new outbound session. On a
+  role-fixed OT host both are abnormal. Pair with Layer 1 conduit deny so the pivot
+  also fails to reach anything.
+references:
+  - docs/layer-1-network-segmentation.md
+  - docs/layer-3-host-hardening.md
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  new_listener:
+    Initiated: 'false'
+  new_outbound:
+    Initiated: 'true'
+    DestinationIsExternal: 'true'
+  condition: new_listener or new_outbound
+fields:
+  - ComputerName
+  - User
+  - Image
+  - DestinationIp
+  - DestinationPort
+falsepositives:
+  - Enumerated role traffic — build the per-host baseline first, then alert on the delta.
+level: medium
+tags:
+  - attack.lateral_movement
+  - attack.command_and_control
+  - ics
