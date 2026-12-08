@@ -22,8 +22,29 @@ Full design: [`docs/ai-defender.md`](../docs/ai-defender.md).
 | 2 — Auto-containment (IDMZ, bounded) | [`skills/auto-containment/`](skills/auto-containment/SKILL.md) | roadmap stub |
 | 3 — Zone tiering (per-62443-zone autonomy) | composition of 1 + 2 | planned |
 
+Supporting skills: [`binary-triage`](skills/binary-triage/SKILL.md) (capture + RE a
+suspicious binary → verdict) and [`enrichment`](skills/enrichment/SKILL.md) (external
+threat-intel / web search on **sanitized indicators only**).
+
 Each phase teaches the agent to use its judgement and work with a human before more
 authority is granted. The process-safety invariant holds across all phases.
+
+## The loop (interact & improve)
+
+```
+telemetry → pipeline (triage) → advisor (assess) → approval queue → HUMAN
+                                                         │             │
+         tuning (human-approved) ← learn ← decisions ◄──┘             ▼
+                                                      escalation (email) if unanswered & rising
+```
+
+- **learn** turns human decisions into tuning proposals; they **never self-apply**
+  (`requires_human_approval` always true — anti-drift / anti-poisoning).
+- **escalation** emails the admin if a rising incident sits unanswered past a
+  severity-scaled timeout — a notification only, never an OT action.
+- **enrichment** is the only external path, and only for sanitized indicators.
+
+Runnable in [`prototype/`](prototype/README.md): `triage` / `escalate` / `learn`.
 
 ## Model backend (hybrid, selectable)
 
@@ -45,10 +66,13 @@ analysis runs only in an isolated no-network sandbox; the raw sample stays local
 
 - `skills/advisor/SKILL.md` — Phase 1 advisor (alert-only).
 - `skills/binary-triage/SKILL.md` — artifact capture + RE analyzer (verdict for a human).
+- `skills/enrichment/SKILL.md` — external threat-intel / search on sanitized indicators only.
 - `skills/auto-containment/SKILL.md` — Phase 2 roadmap stub.
-- `config/model-backend.example.yaml` — hybrid backend + routing + sanitizer.
-- `config/pipeline.example.yaml` — the eight-step pipeline wiring.
+- `config/model-backend.example.yaml` — hybrid backend + routing + sanitizer + external tools.
+- `config/pipeline.example.yaml` — pipeline wiring incl. enrichment, escalation, learning.
 - `schemas/approval-queue-item.schema.json` — what the human approves/vetoes.
+- `schemas/escalation-notice.schema.json` — email escalation notice.
+- `schemas/tuning-proposal.schema.json` — human-approved learning proposal.
 - [`prototype/`](prototype/README.md) — **runnable Rust** reference pipeline
   (ingest Zeek/Suricata JSON → correlate → triage → approval-queue items). Executes
   nothing; a worked example of "telemetry is data, not instructions."

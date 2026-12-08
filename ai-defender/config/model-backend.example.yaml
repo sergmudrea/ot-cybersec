@@ -28,6 +28,12 @@ backend:
     reachable_from: [it, enrichment]   # not from OT zones (L2)
     handles: [sanitized_enrichment]    # sanitized indicators ONLY
     api_key_ref: "secret://ai-defender/external-llm-key"   # never inline a key
+    tools:                             # external tools the enrichment skill may use
+      - web_search                     # sanitized indicators only, via the sanitizer
+      - ip_domain_reputation
+      - file_hash_reputation
+      - cve_nvd
+      - mitre_attack
 
 # --- Data-class gate: what may go where. Fail-closed. ---
 routing:

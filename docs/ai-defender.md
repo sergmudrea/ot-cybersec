@@ -85,6 +85,64 @@ binary) defer to firmware controls (L3/L4 + vendor), this analyzer is for host
 executables; dynamic analysis is sandbox-only and off any OT path; the raw sample is
 sensitive and **local-only** (external sees sanitized hashes/indicators only).
 
+## 3b. Interaction & continuous-improvement loop
+
+The pieces are wired into one loop so they interact and get better over time:
+
+```
+ telemetry ─► pipeline (ingest/correlate/triage) ─► advisor (LLM assess)
+     ▲                                                     │
+     │                                              approval queue ─► HUMAN
+  tuning                                                   │            │
+  (human-approved) ◄── learn (feedback) ◄── decisions ◄────┘            │
+                                                                        ▼
+                                              escalation (email) if unanswered & rising
+```
+
+- **Pipeline → advisor.** The deterministic pre-filter (the Rust prototype,
+  [`ai-defender/prototype`](../ai-defender/prototype/README.md)) turns telemetry into
+  candidate incidents; the **advisor** skill adds grounded assessment and the
+  recommendation. The prototype's `triage` subcommand emits exactly the approval-item
+  shape the advisor and the human consume.
+- **Human → learning.** Each human decision (approve/veto/edit) is recorded. The
+  **feedback/learning** step (`learn` subcommand) aggregates decisions into **tuning
+  proposals** (suppress a repeatedly-benign indicator; reinforce a repeatedly-real
+  one). Proposals **never self-apply** — `requires_human_approval` is always true, so
+  the agent can't silently rewrite its own thresholds (anti-drift / anti-poisoning,
+  §5). Applying one is a change-controlled (L7) action.
+- **Escalation.** If a queued incident sits unanswered past its severity-scaled
+  timeout **and** is still escalating, the `escalate` step emits an email notice to the
+  admin — see §10.
+
+Schemas: approval item, [tuning proposal](../ai-defender/schemas/tuning-proposal.schema.json),
+[escalation notice](../ai-defender/schemas/escalation-notice.schema.json).
+
+## 3c. Enrichment via search (sanitized only)
+
+The AI Defender may reach **external threat intelligence** (web search, reputation
+feeds, CVE/NVD, ATT&CK) through the **enrichment** skill
+([skill](../ai-defender/skills/enrichment/SKILL.md)) — but only on **sanitized,
+non-attributable indicators** (hashes, CVE ids, already-external IPs/domains, generic
+TTPs). Raw OT telemetry, asset names, internal IPs, tags and control logic **never
+leave**; the sanitizer is fail-closed. Retrieved pages are untrusted data (not
+instructions). On a local-only deployment, enrichment simply reports "none available."
+This is the only component with an external path, and it adds context, never a verdict.
+
+## 10. Escalation — don't let a rising incident sit unseen
+
+Normal flow waits for the human. But if nobody responds and the process keeps getting
+worse, waiting is the wrong default. The escalation rule:
+
+- **Trigger:** a queued item is **unanswered**, **still escalating** (new corroborating
+  events / rising severity), and has waited past a **severity-scaled timeout**
+  (e.g. critical 5 min, high 15 min, medium 60 min, low 4 h — tune to your SLAs).
+- **Action:** send an **email** to the admin / security owner. That is the *only*
+  action — a notification. Escalation **never** contains, isolates, or touches OT; it
+  just makes sure a human sees it. Rate-limited and logged.
+- **Governance:** email target(s) are configured, not taken from telemetry; the notice
+  conforms to the escalation-notice schema and is auditable. No response still never
+  authorizes an OT action — only a louder alert.
+
 ## 4. Hybrid, pluggable model backend
 
 The brain is selectable: **local**, **external API**, or **both** — configured in
@@ -144,7 +202,9 @@ An AI that reads attacker-influenced data is itself a target. Defenses:
 - `skills/advisor/SKILL.md` — Phase 1, the advisor (alert-only). **Build now.**
 - `skills/binary-triage/SKILL.md` — artifact capture + reverse-engineering analyzer the
   advisor calls for suspicious processes; returns a verdict for the human.
+- `skills/enrichment/SKILL.md` — external threat-intel lookup on sanitized indicators only.
 - `skills/auto-containment/SKILL.md` — Phase 2 roadmap stub (bounded IDMZ containment).
+- `prototype/` — runnable Rust loop: `triage` / `escalate` / `learn` subcommands.
 - `config/model-backend.example.yaml` — hybrid backend + data-class routing + sanitizer.
 - `config/pipeline.example.yaml` — the eight-step pipeline wiring.
 - `schemas/approval-queue-item.schema.json` — what the human sees and approves/vetoes.

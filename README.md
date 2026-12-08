@@ -74,14 +74,24 @@ Start: [Threat model](docs/00-threat-model.md) →
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — zones & conduits design checklist.
 
 ### `ai-defender/` — the AI defender ("the reflector")
-Automation layer for L4/L6, governed by L5. Does detect→correlate→triage and drafts
-the incident + recommended response; a human approves and oversees.
-- [`docs/ai-defender.md`](docs/ai-defender.md) — architecture (phased autonomy, hybrid local/external model with a data-class gate, pipeline, the AI's own threat model incl. prompt-injection via telemetry).
-- [`ai-defender/skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — Phase 1 advisor (alert-only).
-- [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — capture + reverse-engineer a suspicious binary; verdict for a human.
-- [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — Phase 2 roadmap (bounded IDMZ containment).
-- [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — model backend + pipeline; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — approval-queue item.
-- [`ai-defender/prototype/`](ai-defender/prototype/README.md) — runnable **Rust** reference pipeline (ingest→correlate→triage→approval items).
+Automation layer for L4/L6, governed by L5. It does detect→correlate→triage, drafts
+the incident + recommended response, and runs a learning loop — a human approves and
+oversees. The pieces interact and improve:
+
+```
+telemetry → pipeline (triage) → advisor (assess) → approval queue → HUMAN
+                                                        │             │
+        tuning (human-approved) ← learn ← decisions ◄──┘             ▼
+                                                     escalation (email) if unanswered & rising
+```
+
+- [`docs/ai-defender.md`](docs/ai-defender.md) — architecture: phased autonomy, hybrid local/external model with a fail-closed data-class gate, the pipeline, the interaction/learning loop, enrichment via search, email escalation, and the AI's own threat model (telemetry is data, not instructions).
+- [`skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — Phase 1 advisor (alert-only; recommends, executes nothing).
+- [`skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — capture + reverse-engineer a suspicious binary; verdict for a human.
+- [`skills/enrichment/`](ai-defender/skills/enrichment/SKILL.md) — external threat-intel / web search on **sanitized indicators only**.
+- [`skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — Phase 2 roadmap (bounded IDMZ containment).
+- [`config/`](ai-defender/config/model-backend.example.yaml) — model backend + pipeline (enrichment, escalation, learning); [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — approval item, [escalation notice](ai-defender/schemas/escalation-notice.schema.json), [tuning proposal](ai-defender/schemas/tuning-proposal.schema.json).
+- [`prototype/`](ai-defender/prototype/README.md) — runnable **Rust** loop: `triage` / `escalate` / `learn`. Learning never self-applies (human-approved); escalation emails the admin but never acts on OT.
 
 ### `onepager/` — client-facing executive brief
 - [`onepager/index.html`](onepager/index.html) — self-contained, print-to-PDF one-pager summarising the threat, the eight layers, and what OtSec delivers. Served at `/onepager/` on GitHub Pages.
@@ -120,10 +130,11 @@ technique mapping is in [`docs/attack-ics-mapping.md`](docs/attack-ics-mapping.m
 
 ## Documentation site (GitHub Pages)
 
-The whole playbook renders as a site via Jekyll ([`_config.yml`](_config.yml)).
-One-time enable: **Settings → Pages → Source: Deploy from a branch → Branch `main`,
-folder `/ (root)`**. It then publishes at `https://sergmudrea.github.io/ot-cybersec/`,
-with the executive one-pager at `…/onepager/`.
+Live at **https://sergmudrea.github.io/ot-cybersec/** — a **bilingual (EN/RU)** landing
+([`index.html`](index.html)) with a language switch, linking the English and Russian
+playbooks and the executive one-pager (also EN/RU, at `…/onepager/`). The docs render
+via Jekyll ([`_config.yml`](_config.yml)). Enabled from **Settings → Pages → Deploy
+from a branch → `main` / `/ (root)`**; it rebuilds on every push to `main`.
 
 ## Contributing
 

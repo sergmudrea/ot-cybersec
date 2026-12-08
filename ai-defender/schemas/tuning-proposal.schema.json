@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sergmudrea/ot-cybersec/ai-defender/schemas/tuning-proposal.schema.json",
+  "title": "AI Defender Tuning Proposal",
+  "description": "How the system learns: aggregated human decisions become a PROPOSAL to suppress (allowlist / lower weight) or reinforce (raise confidence) an indicator. It never self-applies — requires_human_approval is always true, so the agent cannot silently rewrite its own detection thresholds (anti-drift / anti-poisoning). Applying a proposal is a change-controlled (L7) action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal_id", "kind", "indicator", "rationale", "requires_human_approval"],
+  "properties": {
+    "proposal_id": { "type": "string" },
+    "kind": { "type": "string", "enum": ["suppress", "reinforce"] },
+    "indicator": { "type": "string", "description": "The destination/signature/peer the proposal concerns." },
+    "approved": { "type": "integer", "minimum": 0, "description": "Count of human-approved incidents for this indicator." },
+    "vetoed": { "type": "integer", "minimum": 0, "description": "Count of human-vetoed (benign) incidents for this indicator." },
+    "rationale": { "type": "string" },
+    "requires_human_approval": { "type": "boolean", "const": true, "description": "Always true — never self-applied." }
+  }
+}

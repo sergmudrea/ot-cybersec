@@ -74,13 +74,22 @@
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — чек-лист дизайна зон и кондуитов.
 
 ### `ai-defender/` — ИИ-отражатель
-Слой автоматики для L4/L6 под управлением L5. Делает детект→корреляцию→триаж и готовит черновик инцидента + рекомендованный ответ; человек одобряет и контролирует.
-- [`docs/ai-defender.md`](docs/ai-defender.md) — архитектура (поэтапная автономия, гибридная локальная/внешняя модель с data-class gate, конвейер, модель угроз для самого ИИ, включая prompt-injection через телеметрию).
-- [`ai-defender/skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — фаза 1, советник (alert-only).
-- [`ai-defender/skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — снять и реверснуть подозрительный бинарник; вердикт для человека.
-- [`ai-defender/skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — фаза 2, роадмап (ограниченный контейнмент в IDMZ).
-- [`ai-defender/config/`](ai-defender/config/model-backend.example.yaml) — бэкенд модели + конвейер; [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — элемент очереди одобрения.
-- [`ai-defender/prototype/`](ai-defender/prototype/README.md) — рабочий прототип конвейера на **Rust** (ingest→корреляция→триаж→элементы очереди).
+Слой автоматики для L4/L6 под управлением L5. Делает детект→корреляцию→триаж, готовит черновик инцидента + рекомендованный ответ и крутит цикл обучения; человек одобряет и контролирует. Части взаимодействуют и улучшаются:
+
+```
+телеметрия → конвейер (triage) → advisor (оценка) → очередь одобрения → ЧЕЛОВЕК
+                                                          │               │
+       тюнинг (одобряет человек) ← learn ← решения ◄──────┘               ▼
+                                                   эскалация (почта), если молчат и нагнетает
+```
+
+- [`docs/ai-defender.md`](docs/ai-defender.md) — архитектура: поэтапная автономия, гибридная локальная/внешняя модель с fail-closed data-class gate, конвейер, цикл взаимодействия/обучения, обогащение через поиск, эскалация по почте и модель угроз самого ИИ (телеметрия — данные, не инструкции).
+- [`skills/advisor/`](ai-defender/skills/advisor/SKILL.md) — фаза 1, советник (alert-only; рекомендует, не исполняет).
+- [`skills/binary-triage/`](ai-defender/skills/binary-triage/SKILL.md) — снять и реверснуть подозрительный бинарник; вердикт для человека.
+- [`skills/enrichment/`](ai-defender/skills/enrichment/SKILL.md) — внешний threat-intel / веб-поиск **только по обезличенным индикаторам**.
+- [`skills/auto-containment/`](ai-defender/skills/auto-containment/SKILL.md) — фаза 2, роадмап (ограниченный контейнмент в IDMZ).
+- [`config/`](ai-defender/config/model-backend.example.yaml) — бэкенд модели + конвейер (обогащение, эскалация, обучение); [`schemas/`](ai-defender/schemas/approval-queue-item.schema.json) — элемент очереди, [эскалация](ai-defender/schemas/escalation-notice.schema.json), [предложение тюнинга](ai-defender/schemas/tuning-proposal.schema.json).
+- [`prototype/`](ai-defender/prototype/README.md) — рабочий цикл на **Rust**: `triage` / `escalate` / `learn`. Обучение не применяется само (одобряет человек); эскалация шлёт письмо, но не трогает OT.
 
 ### `onepager/` — executive-бриф для клиентов
 - [`onepager/index.html`](onepager/index.html) — автономный one-pager (печать в PDF): угроза, восемь слоёв, что делает OtSec. На GitHub Pages — по адресу `/onepager/`.
@@ -119,10 +128,11 @@ MITRE ATT&CK for ICS. Сопоставь контроли со своими об
 
 ## Сайт документации (GitHub Pages)
 
-Весь плейбук рендерится как сайт через Jekyll ([`_config.yml`](_config.yml)).
-Разовое включение: **Settings → Pages → Source: Deploy from a branch → ветка `main`,
-папка `/ (root)`**. Публикуется на `https://sergmudrea.github.io/ot-cybersec/`,
-executive-бриф — на `…/onepager/`.
+Живёт на **https://sergmudrea.github.io/ot-cybersec/** — **двуязычный (EN/RU)** лендинг
+([`index.html`](index.html)) с переключателем языка, ссылками на английский и русский
+плейбуки и executive-бриф (тоже EN/RU, на `…/onepager/`). Доки рендерятся через Jekyll
+([`_config.yml`](_config.yml)). Включается в **Settings → Pages → Deploy from a branch →
+`main` / `/ (root)`**; пересобирается при каждом push в `main`.
 
 ## Контрибьютинг
 

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sergmudrea/ot-cybersec/ai-defender/schemas/escalation-notice.schema.json",
+  "title": "AI Defender Escalation Notice",
+  "description": "Emitted when a queued incident has gone unanswered past its severity-scaled timeout while still escalating. It authorizes a NOTIFICATION to a human (email) only — never any action on OT. Rate-limited and logged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_id", "action", "to", "severity", "waited_seconds", "reason"],
+  "properties": {
+    "item_id": { "type": "string", "description": "The queued incident that is being escalated." },
+    "action": { "type": "string", "const": "email", "description": "Always 'email' — a notification, never an OT action." },
+    "to": { "type": "string", "description": "Recipient (admin/security owner)." },
+    "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "waited_seconds": { "type": "integer", "minimum": 0, "description": "How long the item sat unanswered." },
+    "reason": { "type": "string", "description": "Why it escalated (unanswered + still escalating past the timeout)." }
+  }
+}

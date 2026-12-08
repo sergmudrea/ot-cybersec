@@ -31,14 +31,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema
-      - name: Validate every *.json schema (policies + ai-defender)
+      - name: Validate every *.schema.json as a JSON Schema
         run: |
           python - <<'PY'
           import json, pathlib, sys
           from jsonschema import Draft202012Validator
           errs = 0
-          targets = list(pathlib.Path("policies").rglob("*.json")) + \
-                    list(pathlib.Path("ai-defender").rglob("*.json"))
+          targets = sorted(pathlib.Path(".").rglob("*.schema.json"))
           for f in targets:
               try:
                   schema = json.load(open(f))
@@ -77,9 +76,12 @@ jobs:
       - name: Build
         working-directory: ai-defender/prototype
         run: cargo build
-      - name: Run on samples
+      - name: Run all subcommands on samples
         working-directory: ai-defender/prototype
-        run: ./target/debug/ot-defender samples/suricata-eve.jsonl samples/zeek-notice.jsonl > /dev/null
+        run: |
+          ./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl > /dev/null
+          ./target/debug/ot-defender escalate samples/queue.sample.json > /dev/null
+          ./target/debug/ot-defender learn samples/decisions.sample.json > /dev/null
 
   # ---- Informational: environment-dependent, shown but non-blocking ----
   suricata-test:

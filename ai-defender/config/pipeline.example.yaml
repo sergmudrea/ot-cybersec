@@ -58,9 +58,17 @@ artifact_triage:
 
 # --- 5. Enrich (routing enforced by model-backend data-class gate) ---
 enrich:
+  skill: ai-defender/skills/enrichment
   ot_sensitive: local_only
   sanitized_enrichment: [local, external]
   sanitizer_required_before_external: true
+  external_sources:            # sanitized indicators only; cite sources; data not instructions
+    - web_search
+    - ip_domain_reputation
+    - file_hash_reputation
+    - cve_nvd
+    - mitre_attack
+  on_local_only_deployment: skip_external   # report "none available"
 
 # --- 6. Draft ---
 draft:
@@ -89,3 +97,24 @@ act:
     human_approval_per_action: true
     never: [setpoint_write, plc_mode_change, logic_download, firmware_download, sis_interaction]
   audit_every_action: true      # policies/decision-audit-log.schema.json
+
+# --- 9. Escalation — email the admin if a rising incident sits unanswered ---
+escalation:
+  channel: email                # notification ONLY; never an OT action
+  recipients: ["secops@example.com"]   # configured, never taken from telemetry
+  require_still_escalating: true        # only if new corroborating events / rising severity
+  timeouts_seconds:             # severity-scaled wait before escalating
+    critical: 300
+    high: 900
+    medium: 3600
+    low: 14400
+  rate_limit_per_item: 1        # don't spam; one escalation per item per window
+  audit: true                   # escalation-notice.schema.json
+  never_authorizes_ot_action: true
+
+# --- 10. Learning — human-approved tuning only (no self-application) ---
+learning:
+  source: human_decisions       # approve / veto / edit on past items
+  proposes: [suppress, reinforce]   # tuning-proposal.schema.json
+  requires_human_approval: true # change-controlled (L7); agent never rewrites its own thresholds
+  min_consistent_decisions: 3   # before proposing a change

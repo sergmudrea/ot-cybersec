@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ot-cybersec — OT/ICS Defense-in-Depth Playbook</title>
+<style>
+  :root{
+    --ink:#0f1720; --muted:#5a6773; --line:#d9e0e6; --bg:#ffffff;
+    --accent:#1f6feb; --accent-2:#b4540a; --panel:#f6f8fa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#eef1f4;color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:900px;margin:28px auto;background:var(--bg);padding:30px 36px 34px;
+    box-shadow:0 2px 18px rgba(16,24,32,.12);border-radius:6px;}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;
+    border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+  h1{font-size:23px;margin:0;letter-spacing:-.2px}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:#fff;background:var(--accent);padding:4px 9px;border-radius:3px}
+  .lang{display:flex;gap:6px}
+  .lang button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--muted);
+    padding:5px 12px;border-radius:999px}
+  .lang button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+    margin:22px 0 10px}
+  p{margin:0 0 12px}
+  .lede{font-size:16.5px;color:#26323c}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  a.card{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:14px 16px;transition:border-color .15s,transform .05s}
+  a.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  a.card .t{font-weight:700;font-size:15px}
+  a.card .d{color:var(--muted);font-size:13px;margin-top:3px}
+  a.card.primary{border-color:var(--ink);border-width:2px}
+  .links{columns:2;column-gap:26px;font-size:14px;margin:4px 0 0;padding-left:18px}
+  .links li{margin:0 0 7px;break-inside:avoid}
+  .links a{color:var(--accent);text-decoration:none}
+  .links a:hover{text-decoration:underline}
+  footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;
+    font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer b{color:var(--ink)}
+  [data-lang]{display:none}
+  body.en [data-lang="en"]{display:block}
+  body.ru [data-lang="ru"]{display:block}
+  body.en li[data-lang="en"],body.ru li[data-lang="ru"]{display:list-item}
+  @media(max-width:640px){.cards,.links{grid-template-columns:1fr;columns:1}}
+</style>
+</head>
+<body class="en">
+<div class="wrap">
+  <header>
+    <h1>ot-cybersec</h1>
+    <div class="lang">
+      <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+      <button id="btn-ru" onclick="setLang('ru')">Русский</button>
+    </div>
+  </header>
+
+  <span class="badge">OT/ICS · Defense-in-Depth · Defensive</span>
+
+  <div data-lang="en">
+    <p class="lede" style="margin-top:14px">A layered defensive playbook for industrial
+    (OT/ICS) systems, built against modern AI-assisted offensive frameworks — fronted and
+    dead-drop C2 swarms, self-evolving loops, and autonomous agents. The method:
+    <b>defeat capabilities, not tools</b>, across eight layers (L0–L7), plus an AI defender
+    that automates detection and triage while a human approves and oversees.</p>
+
+    <h2>Start here</h2>
+    <div class="cards">
+      <a class="card primary" href="README.html"><div class="t">📘 Playbook (English)</div><div class="d">Full README — layers, detections, IR, AI defender</div></a>
+      <a class="card" href="onepager/"><div class="t">📄 Executive one-pager</div><div class="d">One-page client brief (EN/RU, print to PDF)</div></a>
+    </div>
+
+    <h2>Explore</h2>
+    <ul class="links" data-lang="en">
+      <li><a href="docs/00-threat-model.html">Threat model</a></li>
+      <li><a href="docs/threat-defense-matrix.html">Threat → defense matrix</a></li>
+      <li><a href="docs/ai-defender.html">AI defender architecture</a></li>
+      <li><a href="docs/attack-ics-mapping.html">MITRE ATT&amp;CK for ICS mapping</a></li>
+      <li><a href="docs/ir-playbooks/">IR playbooks</a></li>
+      <li><a href="https://github.com/sergmudrea/ot-cybersec">Source on GitHub</a></li>
+    </ul>
+  </div>
+
+  <div data-lang="ru">
+    <p class="lede" style="margin-top:14px">Многоуровневый оборонительный плейбук для
+    промышленных систем (OT/ICS) против современных offensive-фреймворков на базе ИИ —
+    C2-роёв (fronting и dead-drop), самоэволюционирующих петель и автономных агентов.
+    Принцип: <b>убивать возможности, а не инструменты</b>, на восьми слоях (L0–L7), плюс
+    ИИ-отражатель, который автоматизирует детект и триаж, а человек одобряет и контролирует.</p>
+
+    <h2>Начать отсюда</h2>
+    <div class="cards">
+      <a class="card primary" href="README.ru.html"><div class="t">📘 Плейбук (русский)</div><div class="d">Полный README — слои, детекты, IR, ИИ-отражатель</div></a>
+      <a class="card" href="onepager/"><div class="t">📄 Executive-бриф</div><div class="d">Одностраничник для клиентов (EN/RU, печать в PDF)</div></a>
+    </div>
+
+    <h2>Разделы</h2>
+    <ul class="links" data-lang="ru">
+      <li><a href="docs/00-threat-model.html">Модель угроз</a></li>
+      <li><a href="docs/threat-defense-matrix.html">Матрица угроза → защита</a></li>
+      <li><a href="docs/ai-defender.html">Архитектура ИИ-отражателя</a></li>
+      <li><a href="docs/attack-ics-mapping.html">Маппинг на MITRE ATT&amp;CK for ICS</a></li>
+      <li><a href="docs/ir-playbooks/">IR-плейбуки</a></li>
+      <li><a href="https://github.com/sergmudrea/ot-cybersec">Исходники на GitHub</a></li>
+    </ul>
+  </div>
+
+  <footer>
+    <div><b>OtSec Consulting</b> — OT/ICS security · IEC 62443 &amp; NIS2</div>
+    <div data-lang="en">Defensive use only · MIT</div>
+    <div data-lang="ru">Только для обороны · MIT</div>
+  </footer>
+</div>
+
+<script>
+  function setLang(l){
+    document.body.className = l;
+    document.documentElement.lang = l;
+    document.getElementById('btn-en').classList.toggle('active', l==='en');
+    document.getElementById('btn-ru').classList.toggle('active', l==='ru');
+    try{ localStorage.setItem('otc-lang', l); }catch(e){}
+  }
+  (function(){
+    var saved; try{ saved = localStorage.getItem('otc-lang'); }catch(e){}
+    var nav = (navigator.language||'en').slice(0,2);
+    setLang(saved || (nav==='ru' ? 'ru' : 'en'));
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[
+  {"item_id":"inc-0002","severity":"critical","created_ts":1765167010.0,"responded":false,"escalating":true,"admin_email":"serghei@otsec.example"},
+  {"item_id":"inc-0003","severity":"high","created_ts":1765167005.0,"responded":false,"escalating":true},
+  {"item_id":"inc-0004","severity":"high","created_ts":1765167800.0,"responded":false,"escalating":false},
+  {"item_id":"inc-0006","severity":"medium","created_ts":1765160000.0,"responded":true,"escalating":true}
+]

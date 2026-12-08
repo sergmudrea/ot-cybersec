@@ -17,12 +17,23 @@ separator-obfuscation normalized, and never obeys it).
 ```bash
 cd ai-defender/prototype
 cargo build
-./target/debug/ot-defender samples/suricata-eve.jsonl samples/zeek-notice.jsonl
+
+# 1) triage telemetry -> approval-queue items
+./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl
+
+# 2) escalate: email the admin when a rising incident sits unanswered
+./target/debug/ot-defender escalate samples/queue.sample.json
+
+# 3) learn: turn human decisions into (human-approved) tuning proposals
+./target/debug/ot-defender learn samples/decisions.sample.json
 ```
 
-Output: a JSON array of approval-queue items (shape:
-[`../schemas/approval-queue-item.schema.json`](../schemas/approval-queue-item.schema.json))
-on stdout; a one-line summary on stderr.
+The three subcommands are the loop: **triage → (human decides) → learn**, with
+**escalate** as the sidecar that nudges a human when a rising incident is unanswered.
+Each prints JSON on stdout and a one-line summary on stderr. Output shapes:
+[approval item](../schemas/approval-queue-item.schema.json),
+[escalation notice](../schemas/escalation-notice.schema.json),
+[tuning proposal](../schemas/tuning-proposal.schema.json).
 
 ## What it does
 
@@ -34,7 +45,12 @@ on stdout; a one-line summary on stderr.
   (CC-1…CC-6) with safety-weighted severity and confidence, maps the matching
   `docs/ir-playbooks/*` runbook, proposes OT-safe actions (each tagged
   reversible / process_affecting / automatable_in_phase2), and flags prompt-injection.
-- **emit** (`src/main.rs`) — serializes the approval-queue items.
+- **escalate** (`src/escalation.rs`) — for a queue of unanswered items, emits an
+  email notice for any that are still escalating and past their severity-scaled
+  timeout. Notification only — never an OT action.
+- **learn** (`src/feedback.rs`) — aggregates human decisions into tuning proposals
+  (suppress / reinforce), each `requires_human_approval: true` (never self-applied).
+- **emit** (`src/main.rs`) — subcommand dispatch; serializes JSON output.
 
 ## Scope & limits (deliberately a prototype)
 

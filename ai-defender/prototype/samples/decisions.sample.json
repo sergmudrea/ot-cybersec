@@ -1,0 +1,8 @@
+[
+  {"item_id":"a1","capability_class":"CC-1","indicator":"ntp-pool.example","decision":"vetoed"},
+  {"item_id":"a2","capability_class":"CC-1","indicator":"ntp-pool.example","decision":"vetoed"},
+  {"item_id":"a3","capability_class":"CC-1","indicator":"ntp-pool.example","decision":"vetoed"},
+  {"item_id":"b1","capability_class":"CC-5","indicator":"Modbus WRITE from HMI","decision":"approved"},
+  {"item_id":"b2","capability_class":"CC-5","indicator":"Modbus WRITE from HMI","decision":"approved"},
+  {"item_id":"b3","capability_class":"CC-5","indicator":"Modbus WRITE from HMI","decision":"approved_with_edits"}
+]
