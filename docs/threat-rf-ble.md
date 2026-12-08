@@ -94,6 +94,35 @@ The reassembly happens on the receiver, so this is also why L3 host hardening ma
 as much as spectrum monitoring: even if you miss the RF, a host with no handler and no
 unauthorized execution has nothing to assemble or run.
 
+## All air media: baseline-and-diff → carve → reverse-engineer
+
+The beacon trick is one instance of a general method, and a well-built version is
+**adaptive** across carriers: BLE, classic BT (EIR), Wi-Fi (probe/beacon vendor IEs),
+IR (IrDA discovery), LoRa, plain radio. They all broadcast a standard "who's there / I'm
+here". So the defensive method is general too:
+
+1. **Monitor all inbound over-the-air frames** per medium (one sensor type per carrier).
+2. **Baseline the standard discovery frame** for each medium — the normal "hello" has a
+   known shape.
+3. **Diff every inbound frame against that baseline.** A frame matching the template is a
+   normal hello (informational). A frame carrying **bytes beyond the template** is the
+   signal.
+4. **Carve the delta** — the extra bytes beyond the standard broadcast — and treat it as
+   a **suspect artifact**.
+5. **Reverse-engineer the delta** with the [binary-triage](../ai-defender/skills/binary-triage/SKILL.md)
+   analyzer: what does this frame want *beyond* saying hello? Capabilities, a trigger, a
+   fragment index. Verdict → human.
+
+The pipeline implements the first four as a deterministic pre-filter: RF sensor events
+(`type:"rf"`, any `medium`; `type:"ble"` is an alias) are classified **CC-7**; a
+`delta` beyond the baseline is flagged with a recommended "carve → binary-triage"
+action; staged fragment-accumulation and a trigger escalate to critical; a clean
+baseline hello is informational. See `ai-defender/prototype/samples/rf-multimedium.jsonl`.
+
+**Adaptive both ways.** The attacker adapts the carrier and encoding; the defender
+adapts the per-medium baselines and thresholds through the human-approved learning loop
+(L7 / `learn`) — never self-applied, so the baselines can't be poisoned into silence.
+
 ## Containment is physical (and OT-safe)
 
 You can't "block a packet" here. Contain by: disabling the radio on the bridging host,

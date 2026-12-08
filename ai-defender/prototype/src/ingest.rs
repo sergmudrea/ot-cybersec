@@ -20,29 +20,50 @@ fn ts(v: &Value, key: &str) -> String {
 }
 
 fn normalize(v: &Value) -> Option<Event> {
-    // --- RF / BLE scan events (out-of-band, CC-7) ---
-    // Defeats wired segmentation/egress, so we ingest a radio sensor's scan log.
-    if v.get("type").and_then(|x| x.as_str()) == Some("ble") {
+    // --- RF / over-the-air scan events (out-of-band, CC-7) ---
+    // Any air medium: BLE, classic BT, Wi-Fi, IR, LoRa, radio. Defeats wired
+    // segmentation/egress, so we ingest a radio/IR sensor's scan log. `type:"ble"` is
+    // kept as an alias of `type:"rf"` with medium=ble. A `delta` field carries the
+    // bytes an inbound frame has BEYOND the standard discovery/"hello" template.
+    let t = v.get("type").and_then(|x| x.as_str());
+    if t == Some("rf") || t == Some("ble") {
+        let medium = if t == Some("ble") {
+            "ble".to_string()
+        } else {
+            let m = s(v, "medium");
+            if m.is_empty() { "rf".into() } else { m }
+        };
         let rssi = v.get("rssi").and_then(|x| x.as_i64()).unwrap_or(0);
         let adv = v.get("adv_interval_ms").and_then(|x| x.as_i64()).unwrap_or(0);
+        let baseline = v.get("baseline").and_then(|x| x.as_bool()).unwrap_or(false);
+        let delta = s(v, "delta");
+        let addr = { let a = s(v, "addr"); if a.is_empty() { s(v, "id") } else { a } };
+        let tail = if !delta.is_empty() {
+            format!("delta={}", delta)        // bytes beyond the standard "hello"
+        } else if baseline {
+            format!("baseline-hello {}", s(v, "note"))
+        } else {
+            s(v, "note")
+        };
         return Some(Event {
             ts: ts(v, "ts"),
-            source: "ble".into(),
+            source: format!("rf:{}", medium),
             asset: {
                 let sc = s(v, "scanner");
-                if sc.is_empty() { "ble-sensor".into() } else { sc }
+                if sc.is_empty() { "rf-sensor".into() } else { sc }
             },
-            dest: s(v, "addr"),
+            dest: addr,
             dport: None,
             zone: "unknown".into(),
-            kind: "ble".into(),
+            kind: "rf".into(),
             detail: format!(
-                "BLE {} name={} rssi={} adv={}ms {}",
+                "RF[{}] {} name={} rssi={} adv={}ms {}",
+                medium,
                 s(v, "event"),
                 s(v, "name"),
                 rssi,
                 adv,
-                s(v, "note")
+                tail
             ),
         });
     }

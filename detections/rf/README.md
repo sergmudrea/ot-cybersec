@@ -4,6 +4,15 @@ Wired sensors (Zeek/Suricata) never see a radio. To cover CC-7 you need a **spec
 sensor** per sensitive cell and a baseline of what radios are normal (in OT, ideally
 none).
 
+## Method: baseline-and-diff across all air media
+Cover every carrier, not just BLE: classic BT (EIR), Wi-Fi (probe/beacon vendor IEs),
+IR (IrDA discovery), LoRa, plain radio. For each medium: baseline the standard
+discovery/"hello" frame, diff every inbound frame against it, **carve the delta** (bytes
+beyond the template) and hand it to **binary-triage (RE)** to see what the frame wants
+beyond saying hello. A frame that matches the baseline is informational; a delta is the
+signal. Emit events as `type:"rf"` with a `medium` and a `delta` field (`type:"ble"` is
+an alias).
+
 ## Sensor
 - A BLE-capable adapter (`hcitool`/`bluetoothctl`/BlueZ `btmon`, or a cross-platform BLE
   scanner) for BLE; an SDR (HackRF/RTL-SDR) for wider spectrum (Wi-Fi-Direct, LoRa,

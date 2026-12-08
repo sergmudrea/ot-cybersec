@@ -24,6 +24,8 @@ cargo build
 ./target/debug/ot-defender triage samples/ble-scan.jsonl
 #   (beacon-fragmentation covert channel — CC-7 escalated to critical on the trigger)
 ./target/debug/ot-defender triage samples/ble-beacon-fragments.jsonl
+#   (any air medium: Wi-Fi/IR/BT; a delta beyond the "hello" baseline -> carve + RE)
+./target/debug/ot-defender triage samples/rf-multimedium.jsonl
 
 # 2) escalate: email the admin when a rising incident sits unanswered
 ./target/debug/ot-defender escalate samples/queue.sample.json

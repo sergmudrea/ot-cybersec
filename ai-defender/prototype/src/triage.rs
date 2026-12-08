@@ -9,58 +9,70 @@ use crate::correlate::Group;
 use crate::model::*;
 use std::collections::BTreeSet;
 
-/// Beacon-fragmentation signal: discovery/presence beacons ("I'm here") whose payload
-/// CHANGES across otherwise-identical advertisements are a covert reassembly channel —
-/// a malicious receiver accumulates the leftover bytes fragment-by-fragment, and a
-/// final beacon can carry a "run" trigger. We only DETECT the pattern; we never
-/// reassemble or act. Returns (note, escalate_to_critical).
-fn ble_fragment_signal(g: &Group) -> Option<(String, bool)> {
-    let advs: Vec<String> = g
+/// Over-the-air signal analysis (any medium). Two tells, both detect-only:
+///  1. DELTA beyond the standard discovery/"hello" template — an inbound frame carries
+///     bytes it shouldn't; carve them and run binary-triage (RE) to see what they want.
+///  2. Staged fragment-accumulation — presence frames whose payload CHANGES across
+///     otherwise-identical broadcasts (a covert reassembly channel), optionally ending
+///     in a "run" trigger. We never reassemble or execute anything.
+/// Returns (note, escalate_to_critical).
+fn rf_signal(g: &Group) -> Option<(String, bool)> {
+    let is_presence = |d: &str| {
+        let d = d.to_lowercase();
+        ["adv", "beacon", "probe", "discovery", "hello", "who", "presence"]
+            .iter()
+            .any(|k| d.contains(k))
+    };
+    let presence: Vec<String> = g
         .events
         .iter()
-        .filter(|e| e.detail.to_lowercase().contains("adv"))
+        .filter(|e| is_presence(&e.detail))
         .map(|e| e.detail.clone())
         .collect();
-    let distinct: usize = advs.iter().collect::<BTreeSet<_>>().len();
+    let distinct: usize = presence.iter().collect::<BTreeSet<_>>().len();
+    let delta = g.events.iter().any(|e| e.detail.to_lowercase().contains("delta="));
     let trigger = g.events.iter().any(|e| {
         let d = e.detail.to_lowercase();
         d.contains("trigger") || d.contains(" run") || d.contains("execute") || d.contains("gatt_write")
     });
-    // Many presence beacons, or beacons whose payload keeps changing, = accumulation.
-    let frag = advs.len() >= 3 || distinct >= 3;
-    if !frag && !trigger {
+    let frag = presence.len() >= 3 || distinct >= 3;
+    if !frag && !trigger && !delta {
         return None;
     }
     let mut parts: Vec<String> = Vec::new();
+    if delta {
+        parts.push("inbound frame carries bytes beyond the standard discovery template — carve the delta and run binary-triage (RE) on it".to_string());
+    }
     if frag {
         parts.push(format!(
-            "staged fragment-accumulation across {} presence beacons (possible covert reassembly channel)",
-            advs.len()
+            "staged fragment-accumulation across {} presence frames (possible covert reassembly channel)",
+            presence.len()
         ));
     }
     if trigger {
-        parts.push("a trigger/execute marker is present (possible 'run' command in a final beacon)".to_string());
+        parts.push("a trigger/execute marker is present (possible 'run' command in a final frame)".to_string());
     }
     Some((format!(" Pattern: {}.", parts.join("; ")), trigger))
 }
 
 /// Returns (cc, severity, ir_playbook, assessment, actions).
-fn classify(blob: &str, zone: &str, is_ble: bool) -> (String, String, String, String, Vec<Action>) {
+fn classify(blob: &str, zone: &str, is_rf: bool) -> (String, String, String, String, Vec<Action>) {
     let has = |k: &str| blob.contains(k);
     let control_zone = zone.contains("control") || zone.contains("safety");
 
-    // CC-7: out-of-band RF / BLE covert channel & mesh. Keyed on the event SOURCE
-    // (a radio sensor), not a substring — "ble" hides inside words like "possible".
-    // Bypasses wired L1/L2, so it is high-signal in an OT zone where no radio belongs.
-    if is_ble {
+    // CC-7: out-of-band RF covert channel & mesh (BLE, BT, Wi-Fi, IR, LoRa, radio).
+    // Keyed on the event SOURCE (a radio/IR sensor), not a substring. Bypasses wired
+    // L1/L2, so it is high-signal in an OT zone where no radio belongs.
+    if is_rf {
         return (
             "CC-7".into(),
             "high".into(),
             "docs/ir-playbooks/ir-06-rf-ble-covert-channel.md".into(),
-            "Unexpected BLE/RF activity near OT. An out-of-band radio channel bypasses wired segmentation and egress — treat an unknown radio in an OT zone as covert C2 / mesh until proven otherwise.".into(),
+            "Unexpected over-the-air activity near OT. A radio/IR channel bypasses wired segmentation and egress — treat an unknown emitter in an OT zone as covert C2 / mesh until proven otherwise.".into(),
             vec![
-                action("Locate and physically identify the radio source (direction-find / RSSI walk)", "L0", true, false, false),
-                action("Disable BT/BLE radios on OT hosts/field devices where not required", "L3", true, false, true),
+                action("Carve the non-standard bytes (delta from the discovery template) and run binary-triage (RE) on them", "L4", true, false, false),
+                action("Locate and physically identify the emitter (direction-find / RSSI walk)", "L0", true, false, false),
+                action("Disable BT/BLE/Wi-Fi/IR radios on OT hosts/field devices where not required", "L3", true, false, true),
                 action("Add the device to the RF baseline or quarantine it; sweep the cell (TSCM)", "L7", true, false, false),
             ],
         );
@@ -201,13 +213,25 @@ pub fn triage(idx: usize, g: &Group) -> ApprovalItem {
         .join(" | ")
         .to_lowercase();
 
-    let is_ble = g.events.iter().any(|e| e.source == "ble");
-    let (cc, mut sev, pb, mut assessment, actions) = classify(&blob, &g.zone, is_ble);
-    if is_ble {
-        if let Some((note, escalate)) = ble_fragment_signal(g) {
-            assessment.push_str(&note);
-            if escalate {
-                sev = "critical".into();
+    let is_rf = g.events.iter().any(|e| e.source.starts_with("rf"));
+    let (cc, mut sev, pb, mut assessment, actions) = classify(&blob, &g.zone, is_rf);
+    if is_rf {
+        match rf_signal(g) {
+            Some((note, escalate)) => {
+                assessment.push_str(&note);
+                if escalate {
+                    sev = "critical".into();
+                }
+            }
+            None => {
+                // No deviation from the discovery template and everything matches the
+                // baseline -> a normal "hello". Informational, not an incident.
+                if g.events.iter().all(|e| e.detail.to_lowercase().contains("baseline")) {
+                    sev = "low".into();
+                    assessment =
+                        "Standard discovery/\"hello\" frame matching the baseline; no deviation. Informational."
+                            .into();
+                }
             }
         }
     }

@@ -1,0 +1,3 @@
+{"type":"rf","medium":"wifi","ts":"2026-12-08T04:40:00Z","scanner":"rf-sensor-cell3","id":"AA:11:22:33:44:55","event":"probe_request","rssi":-60,"baseline":false,"delta":"28 bytes in a vendor-specific IE not seen in baseline probes"}
+{"type":"rf","medium":"ir","ts":"2026-12-08T04:40:05Z","scanner":"ir-sensor-cell3","id":"ir-emitter-1","event":"discovery","baseline":false,"delta":"extra sub-carrier block appended to standard IrDA hello"}
+{"type":"rf","medium":"bt","ts":"2026-12-08T04:40:09Z","scanner":"rf-sensor-cell3","id":"66:77:88:99:AA:BB","event":"eir","baseline":true,"note":"standard EIR, matches baseline"}
