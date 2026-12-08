@@ -37,6 +37,7 @@
 | **L4** | [Поведенческий детект](docs/layer-4-behavioral-detection.md) | Spec-based бейзлайн протоколов; бьём мутацию «нормой». |
 | **L5** | [Governance автономных агентов](docs/layer-5-autonomous-agent-governance.md) | Человек в контуре на необратимом; least authority; аудит. |
 | **L6** | [Мониторинг, IR и устойчивость](docs/layer-6-monitoring-ir-resilience.md) | Off-host улики; OT-безопасный отклик; восстановление, учения. |
+| **L7** | [Governance, люди и программа](docs/layer-7-governance-people-program.md) | *Поддерживающий слой:* CSMS/62443, NIS2, люди и культура, цепочка поставок, threat intel, purple teaming. |
 
 Начать: [Threat model](docs/00-threat-model.md) →
 [Матрица угроза→защита](docs/threat-defense-matrix.md) → слои по порядку.
@@ -45,7 +46,7 @@
 
 ### `docs/` — плейбук
 - [`00-threat-model.md`](docs/00-threat-model.md) — пять эталонных противников → шесть классов возможностей; структурное преимущество защитника в OT.
-- [`layer-0…`](docs/layer-0-physical-isolation.md) … [`layer-6…`](docs/layer-6-monitoring-ir-resilience.md) — семь слоёв обороны.
+- [`layer-0…`](docs/layer-0-physical-isolation.md) … [`layer-7…`](docs/layer-7-governance-people-program.md) — восемь слоёв (L0–L6 технические контроли; L7 — поддерживающий программный слой).
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — матрица «возможность × слой» + на каком слое умирает каждый противник.
 - [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — контроли и детекты, сопоставленные с техниками MITRE ATT&CK for ICS.
 - [`ir-playbooks/`](docs/ir-playbooks/) — пять OT-безопасных IR-рунбуков:

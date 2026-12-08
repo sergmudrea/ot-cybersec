@@ -37,6 +37,7 @@ classes and are ordered from the bluntest, strongest control upward.
 | **L4** | [Behavioral detection](docs/layer-4-behavioral-detection.md) | Spec-based protocol baselining; beat mutation with "normal". |
 | **L5** | [Autonomous-agent governance](docs/layer-5-autonomous-agent-governance.md) | Human gate on irreversible actions; least authority; audit. |
 | **L6** | [Monitoring, IR & resilience](docs/layer-6-monitoring-ir-resilience.md) | Off-host evidence; OT-safe response; recover & exercise. |
+| **L7** | [Governance, people & program](docs/layer-7-governance-people-program.md) | *Sustaining layer:* CSMS/62443, NIS2, people & culture, supply chain, threat intel, purple teaming. |
 
 Start: [Threat model](docs/00-threat-model.md) →
 [Threat→Defense matrix](docs/threat-defense-matrix.md) → layers in order.
@@ -45,7 +46,7 @@ Start: [Threat model](docs/00-threat-model.md) →
 
 ### `docs/` — the playbook
 - [`00-threat-model.md`](docs/00-threat-model.md) — the five reference adversaries → six capability classes; the OT defender's structural advantage.
-- [`layer-0-physical-isolation.md`](docs/layer-0-physical-isolation.md) → [`layer-6-monitoring-ir-resilience.md`](docs/layer-6-monitoring-ir-resilience.md) — the seven defense layers.
+- [`layer-0-physical-isolation.md`](docs/layer-0-physical-isolation.md) → [`layer-7-governance-people-program.md`](docs/layer-7-governance-people-program.md) — the eight layers (L0–L6 technical controls; L7 the sustaining program layer).
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — capability × layer matrix + per-adversary kill-layer read.
 - [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — controls & detections mapped to MITRE ATT&CK for ICS techniques.
 - [`ir-playbooks/`](docs/ir-playbooks/) — five OT-safe incident-response runbooks:

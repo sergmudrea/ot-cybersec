@@ -3,14 +3,19 @@
 Capability classes (rows) vs. layers that counter them (columns). **●** = primary
 control (kills/severely degrades), **○** = supporting/defence-in-depth.
 
-| Capability class | L0 Isolation | L1 Segmentation | L2 Egress/C2 | L3 Host | L4 Behaviour | L5 Agent gov | L6 Monitor/IR |
-|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| **CC-1** Covert C2 (WSS/DNS/Gist/bot) | ● | ○ | ● | ○ | ○ | | ○ |
-| **CC-2** Fileless / self-destruct agent | ○ | | | ● | ○ | | ● |
-| **CC-3** Pivot / lateral (SOCKS5) | ● | ● | ○ | ○ | ● | | ○ |
-| **CC-4** Signature-evading mutation | ○ | ○ | ● | ● | ● | | ○ |
-| **CC-5** Autonomous action | ● | ○ | | ○ | | ● | ○ |
-| **CC-6** LLM orchestration | ● | ○ | ● | | | ● | ○ |
+| Capability class | L0 Isolation | L1 Segmentation | L2 Egress/C2 | L3 Host | L4 Behaviour | L5 Agent gov | L6 Monitor/IR | L7 Program |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **CC-1** Covert C2 (WSS/DNS/Gist/bot) | ● | ○ | ● | ○ | ○ | | ○ | ○ |
+| **CC-2** Fileless / self-destruct agent | ○ | | | ● | ○ | | ● | ○ |
+| **CC-3** Pivot / lateral (SOCKS5) | ● | ● | ○ | ○ | ● | | ○ | ○ |
+| **CC-4** Signature-evading mutation | ○ | ○ | ● | ● | ● | | ○ | ● |
+| **CC-5** Autonomous action | ● | ○ | | ○ | | ● | ○ | ● |
+| **CC-6** LLM orchestration | ● | ○ | ● | | | ● | ○ | ● |
+
+L7 (Governance/People/Program) is a **sustaining** axis: it rarely blocks a single
+packet, but it owns, funds, measures and continuously improves every column — and is
+a primary control against mutation (CC-4, met by an evolving program) and against
+ungoverned autonomy/AI (CC-5/CC-6, met by policy).
 
 ## Per-adversary quick read
 
