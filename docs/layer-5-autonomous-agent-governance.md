@@ -8,6 +8,12 @@
 Kills/blunts: **CC-5** (autonomous action) and **CC-6** (LLM orchestration),
 whether the agent is an adversary's or one you deploy yourself.
 
+> Concrete artifacts for this layer:
+> [`policies/agent-authority-policy.example.yaml`](../policies/agent-authority-policy.example.yaml)
+> (least-authority roles + human gates) and
+> [`policies/decision-audit-log.schema.json`](../policies/decision-audit-log.schema.json)
+> (tamper-evident per-action audit record).
+
 ## 5.1 Human-in-the-loop on irreversible/physical actions
 
 - Any action that changes the physical process — setpoint writes, PLC logic

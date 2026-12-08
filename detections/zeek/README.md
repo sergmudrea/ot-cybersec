@@ -32,6 +32,21 @@ You don't need payloads to catch C2 rhythm. Over a long window, per
   bursts. Alert on high score to rare/newly-seen destinations.
 - Cross-feed with the Suricata rare-SNI / long-flow alerts for correlation in L6.
 
+## 4a. Ready-to-tune scripts (`scripts/`)
+
+Starter Zeek scripts implementing the above. **Tune the allowlists to your plant**
+(run with `learning=T` on a clean capture, freeze the tables, set `learning=F`).
+
+| Script | Covers | Dependency |
+|---|---|---|
+| `scripts/modbus-baseline.zeek` | Peer + function allowlist; flags writes/program fns | core Zeek (none) |
+| `scripts/s7comm-monitor.zeek` | S7 CPU stop/start, block download, non-EWS source | `zkg install icsnpp-s7comm` |
+| `scripts/opcua-monitor.zeek` | SecurityMode=None, Write/Call, peer baseline | `zkg install icsnpp-opcua-binary` |
+| `scripts/beacon-scoring.zeek` | C2 beacon detection from conn.log (encrypted-safe) | core Zeek (none) |
+
+The S7comm/OPC UA scripts carry example event bindings — wire them to the exact
+event names your installed ICSNPP package version exposes.
+
 ## 5. Feed Layer 6
 Ship `conn`, `dns`, `ssl`/`tls`, `x509`, and the ICS protocol logs to the SIEM.
 Correlate (odd JA3/SNI + new peer + new host socket + off-hours logon) into single

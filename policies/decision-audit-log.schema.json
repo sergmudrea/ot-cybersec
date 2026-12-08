@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sergmudrea/ot-cybersec/policies/decision-audit-log.schema.json",
+  "title": "Agent Decision Audit Record",
+  "description": "One tamper-evident, append-only record per action an automated agent initiates toward the OT environment (Layer 5). Shipped off-host in real time (Layer 6). Defeats self-destruct (CC-2) and opacity (CC-5): local wipe loses nothing and every decision is explainable after the fact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "agent_id", "role", "action", "zone", "decision", "inputs", "outcome"],
+  "properties": {
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp, from an internally-synced clock (NTP)."
+    },
+    "record_id": {
+      "type": "string",
+      "description": "Unique id for this record."
+    },
+    "prev_hash": {
+      "type": "string",
+      "description": "Hash of the previous record, forming a tamper-evident chain."
+    },
+    "agent_id": { "type": "string", "description": "Which agent/automation acted." },
+    "role": {
+      "type": "string",
+      "description": "Authority role from agent-authority-policy.example.yaml.",
+      "examples": ["blue_observer", "blue_responder", "process_automation"]
+    },
+    "action": {
+      "type": "string",
+      "description": "The action attempted/performed.",
+      "examples": ["read", "isolate_at_conduit", "block_egress_destination", "setpoint_write"]
+    },
+    "zone": { "type": "string", "description": "IEC 62443 zone the action targeted." },
+    "target": { "type": "string", "description": "Specific asset/conduit/destination acted on." },
+    "why": {
+      "type": "string",
+      "description": "Rationale/trigger for the action (explainability is required)."
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Inputs the decision was based on (e.g. the alert, prompt, or signal). For model-driven actions, record the prompt/inputs.",
+      "additionalProperties": true
+    },
+    "outputs": {
+      "type": "object",
+      "description": "What the action produced.",
+      "additionalProperties": true
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["allowed", "denied", "deferred_to_human"],
+      "description": "Policy outcome. 'deferred_to_human' means the human gate fired."
+    },
+    "human_approval": {
+      "type": "object",
+      "description": "Present when the action required and received human authorization.",
+      "additionalProperties": false,
+      "properties": {
+        "approvers": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "method": { "type": "string", "examples": ["out_of_band"] },
+        "physical_precondition_met": { "type": "boolean" },
+        "approved_ts": { "type": "string", "format": "date-time" }
+      },
+      "required": ["approvers", "approved_ts"]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["success", "failed", "blocked_by_policy", "rolled_back"],
+      "description": "Result of the action."
+    },
+    "reversible": {
+      "type": "boolean",
+      "description": "Whether this action can be undone in the current process state."
+    }
+  }
+}

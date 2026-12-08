@@ -25,6 +25,9 @@ weak signals across sources and over long windows:
 Priority order in OT is **Safety → Availability → Integrity → Confidentiality** —
 the reverse of IT. Response must never make the process unsafe.
 
+Per-scenario runbooks live in [`ir-playbooks/`](ir-playbooks/) (fronted C2,
+DNS dead-drop, conduit pivot, fileless/self-destruct agent, autonomous action).
+
 Playbook (summarised; expand per site):
 1. **Detect & triage** — confirm scope from the SIEM; identify affected zones.
 2. **Contain** — isolate at the conduit (Layer 1), not by yanking a controller

@@ -54,7 +54,11 @@ matter how the payload is obfuscated.
 
 ## 4.6 Example detections
 
-Starter content ships in [`../detections/`](../detections):
+Runnable Zeek scripts for OT protocols ship in
+[`../detections/zeek/scripts/`](../detections/zeek/scripts) (Modbus baseline,
+S7comm CPU/program monitoring, OPC UA security/write monitoring, C2 beacon scoring).
+
+Other starter content in [`../detections/`](../detections):
 - `detections/sigma/` — host/identity Sigma rules (new persistence, LOLBin exec,
   suspicious listener, DNS-tunneling indicators).
 - `detections/suricata/` — egress/C2 heuristics (rare-SNI, DNS TXT volume, beacon).

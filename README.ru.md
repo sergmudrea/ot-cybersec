@@ -1,0 +1,103 @@
+# ot-cybersec — Многоуровневая оборона OT/ICS
+
+*English version (primary): [README.md](README.md)*
+
+**Оборонительный** плейбук для промышленных сред (OT/ICS), построенный против
+класса современных **offensive-фреймворков на базе ИИ**: децентрализованных C2-«роёв»
+(варианты через fronting-прокси и через dead-drops), самоэволюционирующих петель
+атака/защита и автономных ИИ-агентов.
+
+Принцип осознанный: **не гоняться за инструментами, а убивать возможности.**
+Инструмент мутирует; нужные ему возможности (дотянуться до оператора, выполниться на
+хосте, пивотить, уходить от сигнатур, действовать автономно) — нет. Защита привязана к
+классам возможностей и выстроена от самого грубого и сильного контроля вверх.
+
+> Область: **только оборона.** Threat model, архитектурные рекомендации, чек-листы
+> хардненинга, логика детекта, политика governance и IR-плейбуки. Offensive-инструментов нет.
+
+## Классы возможностей, от которых защищаемся
+
+- **CC-1** Скрытый C2 через легитимные каналы (WSS/443 fronting, DNS TXT, Gist/paste, боты мессенджеров)
+- **CC-2** Fileless / in-memory агенты с самоуничтожением
+- **CC-3** Внутренний пивотинг / латеральное движение (SOCKS5, туннели)
+- **CC-4** Мутация под уход от сигнатур (генетика / самоэволюция)
+- **CC-5** Автономные решения без человека в контуре
+- **CC-6** Оркестрация через ИИ/LLM
+
+## Модель слоёв (нижние слои делают больше работы)
+
+| Слой | Контроль | Главная задача |
+|---|---|---|
+| **L0** | [Физическая изоляция / air-gap](docs/layer-0-physical-isolation.md) | Убрать путь. Кабель, data diode, дисциплина носителей. |
+| **L1** | [Сегментация сети](docs/layer-1-network-segmentation.md) | Purdue + зоны и кондуиты IEC 62443; стоп латеральному движению. |
+| **L2** | [Контроль egress и отказ C2](docs/layer-2-egress-c2-denial.md) | Default-deny исходящего; бьём TLS-fronting, DNS/dead-drop C2. |
+| **L3** | [Хардненинг хостов и allowlisting](docs/layer-3-host-hardening.md) | Default-deny исполнения; душим fileless/self-destruct. |
+| **L4** | [Поведенческий детект](docs/layer-4-behavioral-detection.md) | Spec-based бейзлайн протоколов; бьём мутацию «нормой». |
+| **L5** | [Governance автономных агентов](docs/layer-5-autonomous-agent-governance.md) | Человек в контуре на необратимом; least authority; аудит. |
+| **L6** | [Мониторинг, IR и устойчивость](docs/layer-6-monitoring-ir-resilience.md) | Off-host улики; OT-безопасный отклик; восстановление, учения. |
+
+Начать: [Threat model](docs/00-threat-model.md) →
+[Матрица угроза→защита](docs/threat-defense-matrix.md) → слои по порядку.
+
+## Что в репозитории (полный состав)
+
+### `docs/` — плейбук
+- [`00-threat-model.md`](docs/00-threat-model.md) — пять эталонных противников → шесть классов возможностей; структурное преимущество защитника в OT.
+- [`layer-0…`](docs/layer-0-physical-isolation.md) … [`layer-6…`](docs/layer-6-monitoring-ir-resilience.md) — семь слоёв обороны.
+- [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — матрица «возможность × слой» + на каком слое умирает каждый противник.
+- [`ir-playbooks/`](docs/ir-playbooks/) — пять OT-безопасных IR-рунбуков:
+  - [IR-01 Fronted C2 с инженерной станции](docs/ir-playbooks/ir-01-fronted-c2-from-ews.md) (CC-1)
+  - [IR-02 DNS-TXT dead-drop C2](docs/ir-playbooks/ir-02-dns-txt-deaddrop.md) (CC-1)
+  - [IR-03 Пивот через кондуит](docs/ir-playbooks/ir-03-conduit-pivot.md) (CC-3)
+  - [IR-04 Fileless-агент с самоуничтожением](docs/ir-playbooks/ir-04-fileless-selfdestruct-agent.md) (CC-2)
+  - [IR-05 Автономное/несанкционированное воздействие на процесс](docs/ir-playbooks/ir-05-autonomous-action-attempt.md) (CC-5)
+
+### `detections/` — стартовая логика детекта (настраивать под свой бейзлайн)
+- `sigma/` — правила на хост/идентичность: [новая персистентность](detections/sigma/new_persistence_frozen_host.yml), [запуск LOLBin](detections/sigma/lolbin_exec_on_hmi.yml), [листенер/egress пивота](detections/sigma/new_outbound_listener_socks_pivot.yml).
+- `suricata/` — [эвристики egress/C2](detections/suricata/egress-c2-heuristics.rules): редкий/пустой SNI, объём DNS-TXT, dead-drop категории, длинный flow-beacon.
+- `zeek/` — [заметки по бейзлайну](detections/zeek/README.md) + рабочие `scripts/`:
+  - [`modbus-baseline.zeek`](detections/zeek/scripts/modbus-baseline.zeek) — allowlist пар+функций, флаг write/program (ядро Zeek).
+  - [`s7comm-monitor.zeek`](detections/zeek/scripts/s7comm-monitor.zeek) — S7 stop/start CPU, загрузка блоков, не-EWS источник (нужен `icsnpp-s7comm`).
+  - [`opcua-monitor.zeek`](detections/zeek/scripts/opcua-monitor.zeek) — SecurityMode=None, Write/Call, бейзлайн пар (нужен `icsnpp-opcua-binary`).
+  - [`beacon-scoring.zeek`](detections/zeek/scripts/beacon-scoring.zeek) — детект C2-биконов из conn.log, работает по шифрованному трафику (ядро Zeek).
+
+### `policies/` — артефакты governance (L5)
+- [`agent-authority-policy.example.yaml`](policies/agent-authority-policy.example.yaml) — роли агентов с least authority, человек в контуре на необратимом, изоляция внешних моделей.
+- [`decision-audit-log.schema.json`](policies/decision-audit-log.schema.json) — неизменяемая append-only запись на каждое действие.
+
+### `checklists/`
+- [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — аудит изоляции/air-gap.
+- [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — чек-лист дизайна зон и кондуитов.
+
+### корень
+- [`init-repo.sh`](init-repo.sh) — локальный git init + push.
+
+## Как этим пользоваться
+
+1. Прочти threat model и матрицу — чтобы «почему» было понятно.
+2. Иди по слоям снизу вверх. Основная масса этого класса угроз умирает на **L0–L2**.
+3. `detections/` — это **отправные точки для настройки**: в OT настоящий детектор — твоя
+   перечисленная «норма». Zeek-скрипты запусти с `learning=T` на чистом захвате, заморозь
+   allowlist, затем `learning=F`.
+4. `checklists/` гоняй как аудит; drift-проверки вшей в change control.
+5. `ir-playbooks/` держи распечатанными и отработанными (tabletop + безопасные учения).
+
+## Ключевые тезисы
+
+- **Детерминизм — это оружие.** «Норма» OT мала, фиксирована и перечислима — allowlisting
+  и детект аномалий здесь куда сильнее, чем в IT.
+- **Positive вместо negative.** Allowlist (только хорошее) бьёт blocklist против мутации.
+- **Трать бюджет внизу.** Возможность, убитая на L0–L2, делает верхние слои верификацией
+  и эшелонированием, а не основной стеной.
+- **Отклик ведёт безопасность процесса.** Приоритет OT: Safety → Availability → Integrity →
+  Confidentiality. Контейнмент — на кондуите, память снимать до перезагрузки.
+
+## Привязка к стандартам
+
+IEC 62443 (зоны/кондуиты, уровни безопасности), NIS2, модель Purdue,
+MITRE ATT&CK for ICS. Сопоставь контроли со своими обязательствами.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE). Материал «как есть»; адаптируй под свою оценку рисков и
+требования безопасности. **Только для оборонительного использования.**

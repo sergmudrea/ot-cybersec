@@ -1,0 +1,77 @@
+# ot-cybersec — Autonomous-Agent Authority Policy (Layer 5, example)
+#
+# Declares what any automated agent (adversary's OR your own blue-team automation)
+# is permitted to do in/toward the OT environment. Default is DENY. The point is
+# least authority + a hard human gate on anything irreversible or process-affecting.
+#
+# This is a policy *specification* to enforce via your orchestration/IAM/network
+# controls — not a runtime that enforces itself. Map each rule to a real control
+# (conduit ACL, RBAC role, approval workflow, controller key-switch).
+
+version: 1
+default: deny            # anything not explicitly allowed is denied
+
+# --- Hard gates: actions that NEVER run without a human authorization step ---
+irreversible_actions_require_human: true
+human_gate:
+  applies_to:
+    - setpoint_write            # changing a process setpoint/tag
+    - plc_mode_change           # RUN <-> PROGRAM/REMOTE
+    - logic_or_firmware_download
+    - safety_system_interaction # any SIS touch
+    - config_change_on_controller
+  approval:
+    min_approvers: 2            # two-person rule for high-consequence changes
+    method: out_of_band         # approval not via the same channel the agent uses
+    physical_precondition: controller_keyswitch_in_remote  # software alone can't flip
+
+# --- Agent roles: least authority, explicitly scoped. Zone names = your 62443 zones ---
+roles:
+  blue_observer:               # read-only monitoring agent
+    may:
+      - read: [logs, netflow, protocol_metadata]
+    zones: [idmz, supervisory]
+    egress: none               # no internet; no LLM/API endpoints
+    network_write: false
+
+  blue_responder:              # defensive auto-response (see guardrails below)
+    may:
+      - isolate_at_conduit     # cut a conduit, not a live controller
+      - block_egress_destination
+    zones: [idmz]
+    egress: none
+    network_write: true
+    bounded_targets: true      # only allowlisted targets
+    rate_limit_per_hour: 10
+    mode: alert_only           # start alert-only; promote to auto per zone when proven
+    kill_switch: required
+
+  process_automation:          # any sanctioned process-facing automation
+    may:
+      - read: [process_values]
+    zones: [control]
+    network_write: false       # writes go through human_gate above
+    egress: none
+
+# --- External model / LLM use (CC-6) ---
+external_models:
+  reachable_from_ot: false     # OT assets never call external LLM/API endpoints
+  allowed_location: [it, idmz] # AI assists humans in IT/IDMZ only
+  may_actuate: false           # model output never reaches a controller directly
+  validate_model_output_before_use: true   # clamp/validate any model-produced value
+
+# --- Auditability: every agent action is logged, off-host, tamper-evident ---
+audit:
+  log_every_action: true
+  schema: policies/decision-audit-log.schema.json
+  destination: off_host_append_only   # ties to Layer 6 centralised logging
+  must_record: [who, what, when, why, inputs, outputs]
+  explainability_required: true        # "the model decided" is not an audit trail
+
+# --- Credentials ---
+credentials:
+  service_accounts:
+    interactive_logon: false   # alert if a service account logs on interactively (L4)
+    scope: function_only       # no plant-wide write; no cross-zone reach
+    lifetime: short_lived
+    shared_secrets: forbidden
