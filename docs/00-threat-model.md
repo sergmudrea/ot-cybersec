@@ -17,6 +17,7 @@ are mapped to capabilities, so they hold even as the specific tooling mutates.
 | **Hive** (dead-drop C2) | Orchestrator + LLM units + in-client agents, C2 via "dead drops" | C2 over GitHub Gist / DNS TXT / messenger bots; fileless in-memory agents; asynchronous low-and-slow tasking |
 | **Triad** (self-evolving) | Closed-loop Black/Red/Blue agents mutating against a fitness function | Signature-evading mutation; autonomous iteration against defences |
 | **Artefact** (autonomous agent) | Hybrid AI making autonomous decisions | Autonomous action without human gate; opaque decision-making |
+| **Mesh-RF** (BLE cluster) | Adaptive BLE cluster/mesh with fragmentation & C2 | Out-of-band radio C2 that bypasses wired segmentation/egress; device-to-device mesh relay; fragmented tasking |
 
 ## Consolidated capability classes (CC)
 
@@ -34,6 +35,12 @@ Everything above collapses into six classes. The rest of the playbook defends ea
   speed and opacity exceed human review.
 - **CC-6 — AI/LLM-driven orchestration.** External model endpoints generate
   tasking, payloads, and reports.
+- **CC-7 — Out-of-band RF / BLE covert channel & mesh.** C2, exfil, or a relay
+  fabric over a radio (BLE advertising/GATT, BLE mesh, Wi-Fi-Direct, LoRa,
+  cellular) that never touches the wire — so IP segmentation (L1) and egress
+  control (L2) are blind to it. Beaten by physical/host/spectrum-monitoring/program
+  (L0/L3/L4/L7), not by the IP layers. See
+  [`threat-rf-ble.md`](threat-rf-ble.md).
 
 ## Defender's advantage in OT/ICS
 

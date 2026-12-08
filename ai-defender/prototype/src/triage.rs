@@ -9,9 +9,26 @@ use crate::correlate::Group;
 use crate::model::*;
 
 /// Returns (cc, severity, ir_playbook, assessment, actions).
-fn classify(blob: &str, zone: &str) -> (String, String, String, String, Vec<Action>) {
+fn classify(blob: &str, zone: &str, is_ble: bool) -> (String, String, String, String, Vec<Action>) {
     let has = |k: &str| blob.contains(k);
     let control_zone = zone.contains("control") || zone.contains("safety");
+
+    // CC-7: out-of-band RF / BLE covert channel & mesh. Keyed on the event SOURCE
+    // (a radio sensor), not a substring — "ble" hides inside words like "possible".
+    // Bypasses wired L1/L2, so it is high-signal in an OT zone where no radio belongs.
+    if is_ble {
+        return (
+            "CC-7".into(),
+            "high".into(),
+            "docs/ir-playbooks/ir-06-rf-ble-covert-channel.md".into(),
+            "Unexpected BLE/RF activity near OT. An out-of-band radio channel bypasses wired segmentation and egress — treat an unknown radio in an OT zone as covert C2 / mesh until proven otherwise.".into(),
+            vec![
+                action("Locate and physically identify the radio source (direction-find / RSSI walk)", "L0", true, false, false),
+                action("Disable BT/BLE radios on OT hosts/field devices where not required", "L3", true, false, true),
+                action("Add the device to the RF baseline or quarantine it; sweep the cell (TSCM)", "L7", true, false, false),
+            ],
+        );
+    }
 
     // CC-5: process-affecting / unauthorized control — highest priority.
     if has("unauthorized_write") || has("cpu control") || has("program") || has("modify parameter")
@@ -134,6 +151,7 @@ fn cc_word(cc: &str) -> &'static str {
         "CC-4" => "Evasion",
         "CC-5" => "Process action",
         "CC-6" => "LLM orchestration",
+        "CC-7" => "RF/BLE covert channel",
         _ => "Incident",
     }
 }
@@ -147,7 +165,8 @@ pub fn triage(idx: usize, g: &Group) -> ApprovalItem {
         .join(" | ")
         .to_lowercase();
 
-    let (cc, sev, pb, assessment, actions) = classify(&blob, &g.zone);
+    let is_ble = g.events.iter().any(|e| e.source == "ble");
+    let (cc, sev, pb, assessment, actions) = classify(&blob, &g.zone, is_ble);
     let n = g.events.len();
     let confidence = (0.40 + 0.15 * n as f64).min(0.95);
 

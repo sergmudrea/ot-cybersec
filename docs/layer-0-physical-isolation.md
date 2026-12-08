@@ -29,7 +29,10 @@ Isolation is a **spectrum**, not a binary. Pick the strongest level the process 
 A "disconnected" network that still has any of these is **not** isolated:
 - Engineering laptops that roam between OT and the internet/home.
 - Vendor remote-access boxes (cellular/4G modems, TeamViewer, "temporary" VPNs).
-- Wi-Fi/Bluetooth on HMIs, controllers, or field devices.
+- Wi-Fi/Bluetooth on HMIs, controllers, or field devices. **An air-gap of the cable
+  is not an air-gap of the spectrum** — a radio (BLE/mesh) bypasses it entirely. See
+  [`threat-rf-ble.md`](threat-rf-ble.md) (CC-7) and the
+  [RF/BLE hygiene checklist](../checklists/rf-ble-hygiene-checklist.md).
 - Dual-homed hosts bridging OT and IT.
 - Cloud historians, "smart" sensors, or licensing call-homes.
 

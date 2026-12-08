@@ -25,6 +25,7 @@
 - **CC-4** Мутация под уход от сигнатур (генетика / самоэволюция)
 - **CC-5** Автономные решения без человека в контуре
 - **CC-6** Оркестрация через ИИ/LLM
+- **CC-7** Out-of-band RF / BLE — скрытый канал и меш (обходит проводные L1/L2)
 
 ## Модель слоёв (нижние слои делают больше работы)
 
@@ -49,16 +50,19 @@
 - [`layer-0…`](docs/layer-0-physical-isolation.md) … [`layer-7…`](docs/layer-7-governance-people-program.md) — восемь слоёв (L0–L6 технические контроли; L7 — поддерживающий программный слой).
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — матрица «возможность × слой» + на каком слое умирает каждый противник.
 - [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — контроли и детекты, сопоставленные с техниками MITRE ATT&CK for ICS.
-- [`ir-playbooks/`](docs/ir-playbooks/) — пять OT-безопасных IR-рунбуков:
+- [`threat-rf-ble.md`](docs/threat-rf-ble.md) — CC-7: беспроводной скрытый канал/меш (BLE) — слепая зона, которую проводные сегментация/egress не видят.
+- [`ir-playbooks/`](docs/ir-playbooks/) — шесть OT-безопасных IR-рунбуков:
   - [IR-01 Fronted C2 с инженерной станции](docs/ir-playbooks/ir-01-fronted-c2-from-ews.md) (CC-1)
   - [IR-02 DNS-TXT dead-drop C2](docs/ir-playbooks/ir-02-dns-txt-deaddrop.md) (CC-1)
   - [IR-03 Пивот через кондуит](docs/ir-playbooks/ir-03-conduit-pivot.md) (CC-3)
   - [IR-04 Fileless-агент с самоуничтожением](docs/ir-playbooks/ir-04-fileless-selfdestruct-agent.md) (CC-2)
   - [IR-05 Автономное/несанкционированное воздействие на процесс](docs/ir-playbooks/ir-05-autonomous-action-attempt.md) (CC-5)
+  - [IR-06 RF / BLE скрытый канал и меш](docs/ir-playbooks/ir-06-rf-ble-covert-channel.md) (CC-7)
 
 ### `detections/` — стартовая логика детекта (настраивать под свой бейзлайн)
 - `sigma/` — правила на хост/идентичность: [новая персистентность](detections/sigma/new_persistence_frozen_host.yml), [запуск LOLBin](detections/sigma/lolbin_exec_on_hmi.yml), [листенер/egress пивота](detections/sigma/new_outbound_listener_socks_pivot.yml).
 - `suricata/` — [эвристики egress/C2](detections/suricata/egress-c2-heuristics.rules): редкий/пустой SNI, объём DNS-TXT, dead-drop категории, длинный flow-beacon.
+- `rf/` — [RF/BLE-мониторинг](detections/rf/README.md): бейзлайн спектр-сенсора под CC-7 (новое радио, периодическое advertising, GATT-всплески, меш, фрагментация); подаётся в конвейер как события `type:"ble"`.
 - `zeek/` — [заметки по бейзлайну](detections/zeek/README.md) + рабочие `scripts/`:
   - [`modbus-baseline.zeek`](detections/zeek/scripts/modbus-baseline.zeek) — allowlist пар+функций, флаг write/program (ядро Zeek).
   - [`s7comm-monitor.zeek`](detections/zeek/scripts/s7comm-monitor.zeek) — S7 stop/start CPU, загрузка блоков, не-EWS источник (нужен `icsnpp-s7comm`).
@@ -72,6 +76,7 @@
 ### `checklists/`
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — аудит изоляции/air-gap.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — чек-лист дизайна зон и кондуитов.
+- [`rf-ble-hygiene-checklist.md`](checklists/rf-ble-hygiene-checklist.md) — радиогигиена и мониторинг (CC-7).
 
 ### `ai-defender/` — ИИ-отражатель
 Слой автоматики для L4/L6 под управлением L5. Делает детект→корреляцию→триаж, готовит черновик инцидента + рекомендованный ответ и крутит цикл обучения; человек одобряет и контролирует. Части взаимодействуют и улучшаются:

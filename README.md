@@ -25,6 +25,7 @@ classes and are ordered from the bluntest, strongest control upward.
 - **CC-4** Signature-evading mutation (genetic / self-evolving)
 - **CC-5** Autonomous decision-making without a human gate
 - **CC-6** AI/LLM-driven orchestration
+- **CC-7** Out-of-band RF / BLE covert channel & mesh (bypasses wired L1/L2)
 
 ## The layer model (lower layers do more work)
 
@@ -49,16 +50,19 @@ Start: [Threat model](docs/00-threat-model.md) →
 - [`layer-0-physical-isolation.md`](docs/layer-0-physical-isolation.md) → [`layer-7-governance-people-program.md`](docs/layer-7-governance-people-program.md) — the eight layers (L0–L6 technical controls; L7 the sustaining program layer).
 - [`threat-defense-matrix.md`](docs/threat-defense-matrix.md) — capability × layer matrix + per-adversary kill-layer read.
 - [`attack-ics-mapping.md`](docs/attack-ics-mapping.md) — controls & detections mapped to MITRE ATT&CK for ICS techniques.
-- [`ir-playbooks/`](docs/ir-playbooks/) — five OT-safe incident-response runbooks:
+- [`threat-rf-ble.md`](docs/threat-rf-ble.md) — CC-7: out-of-band RF/BLE covert channel & mesh — the wireless blind spot that wired segmentation/egress miss.
+- [`ir-playbooks/`](docs/ir-playbooks/) — six OT-safe incident-response runbooks:
   - [IR-01 Fronted C2 from an EWS](docs/ir-playbooks/ir-01-fronted-c2-from-ews.md) (CC-1)
   - [IR-02 DNS-TXT dead-drop C2](docs/ir-playbooks/ir-02-dns-txt-deaddrop.md) (CC-1)
   - [IR-03 Conduit pivot / lateral movement](docs/ir-playbooks/ir-03-conduit-pivot.md) (CC-3)
   - [IR-04 Fileless, self-destructing agent](docs/ir-playbooks/ir-04-fileless-selfdestruct-agent.md) (CC-2)
   - [IR-05 Autonomous / unauthorized process action](docs/ir-playbooks/ir-05-autonomous-action-attempt.md) (CC-5)
+  - [IR-06 RF / BLE covert channel & mesh](docs/ir-playbooks/ir-06-rf-ble-covert-channel.md) (CC-7)
 
 ### `detections/` — starter detection logic (tune to your baseline)
 - `sigma/` — host/identity rules: [new persistence](detections/sigma/new_persistence_frozen_host.yml), [LOLBin exec](detections/sigma/lolbin_exec_on_hmi.yml), [pivot listener/egress](detections/sigma/new_outbound_listener_socks_pivot.yml).
 - `suricata/` — [egress/C2 heuristics](detections/suricata/egress-c2-heuristics.rules): rare/no SNI, DNS-TXT volume, dead-drop categories, long-flow beacon.
+- `rf/` — [RF/BLE monitoring](detections/rf/README.md): spectrum-sensor baselining for CC-7 (new radio, beacon advertising, GATT bursts, mesh, fragmentation); feeds the pipeline as `type:"ble"` events.
 - `zeek/` — [baselining notes](detections/zeek/README.md) + runnable `scripts/`:
   - [`modbus-baseline.zeek`](detections/zeek/scripts/modbus-baseline.zeek) — peer+function allowlist, write/program flags (core Zeek).
   - [`s7comm-monitor.zeek`](detections/zeek/scripts/s7comm-monitor.zeek) — S7 CPU stop/start, block download, non-EWS source (needs `icsnpp-s7comm`).
@@ -72,6 +76,7 @@ Start: [Threat model](docs/00-threat-model.md) →
 ### `checklists/`
 - [`level-0-airgap-checklist.md`](checklists/level-0-airgap-checklist.md) — isolation/air-gap verification audit.
 - [`iec62443-zones-conduits.md`](checklists/iec62443-zones-conduits.md) — zones & conduits design checklist.
+- [`rf-ble-hygiene-checklist.md`](checklists/rf-ble-hygiene-checklist.md) — wireless/radio hygiene & monitoring (CC-7).
 
 ### `ai-defender/` — the AI defender ("the reflector")
 Automation layer for L4/L6, governed by L5. It does detect→correlate→triage, drafts

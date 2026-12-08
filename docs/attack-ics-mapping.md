@@ -17,6 +17,7 @@ to show coverage, find gaps, and speak the same language as assessors and SOCs.
 | **CC-4** Signature-evading mutation | T0851 Rootkit · T0872 Indicator Removal on Host (evasion posture; mutation is a property, not a single technique) |
 | **CC-5** Autonomous process action | T0831 Manipulation of Control · T0836 Modify Parameter · T0821 Modify Controller Tasking · T0858 Change Operating Mode · T0843 Program Download |
 | **CC-6** LLM orchestration | (enabler for the above; no ICS technique of its own — governed at L5 and cut at L2) |
+| **CC-7** RF/BLE covert channel & mesh | T0860 Wireless Compromise · T0887 Wireless Sniffing (out-of-band carrier; bypasses IP controls) |
 
 ## 2. ATT&CK for ICS tactic → defending layers
 
@@ -46,6 +47,7 @@ to show coverage, find gaps, and speak the same language as assessors and SOCs.
 | `detections/sigma/lolbin_exec_on_hmi.yml` | T0807 Command-Line Interface · T0853 Scripting · T0871 Execution through API |
 | `detections/sigma/new_outbound_listener_socks_pivot.yml` | T0884 Connection Proxy · T0866 Exploitation of Remote Services (pivot) |
 | controller-state monitoring (L4 doc / Zeek) | T0858, T0843, T0821, T0839 Module Firmware |
+| RF/BLE monitoring (`detections/rf/`) | T0860 Wireless Compromise · T0887 Wireless Sniffing |
 
 ## 4. Control → technique mitigation (coverage summary)
 

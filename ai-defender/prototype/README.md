@@ -20,6 +20,8 @@ cargo build
 
 # 1) triage telemetry -> approval-queue items
 ./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl
+#   (RF/BLE out-of-band example — classified CC-7)
+./target/debug/ot-defender triage samples/ble-scan.jsonl
 
 # 2) escalate: email the admin when a rising incident sits unanswered
 ./target/debug/ot-defender escalate samples/queue.sample.json
@@ -37,8 +39,9 @@ Each prints JSON on stdout and a one-line summary on stderr. Output shapes:
 
 ## What it does
 
-- **ingest** (`src/ingest.rs`) — parses Suricata `eve.json` (`alert`/`dns`/`tls`) and
-  Zeek `notice`/`conn` JSON lines into a common `Event`. Bad lines are warned and skipped.
+- **ingest** (`src/ingest.rs`) — parses Suricata `eve.json` (`alert`/`dns`/`tls`),
+  Zeek `notice`/`conn`, and **RF/BLE scan** (`type:"ble"`) JSON lines into a common
+  `Event`. Bad lines are warned and skipped.
 - **correlate** (`src/correlate.rs`) — groups events into candidate incidents by
   `asset → dest` (a real deployment also windows by time/campaign).
 - **triage** (`src/triage.rs`) — classifies each group to a capability class

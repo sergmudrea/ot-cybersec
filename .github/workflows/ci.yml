@@ -79,7 +79,7 @@ jobs:
       - name: Run all subcommands on samples
         working-directory: ai-defender/prototype
         run: |
-          ./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl > /dev/null
+          ./target/debug/ot-defender triage samples/suricata-eve.jsonl samples/zeek-notice.jsonl samples/ble-scan.jsonl > /dev/null
           ./target/debug/ot-defender escalate samples/queue.sample.json > /dev/null
           ./target/debug/ot-defender learn samples/decisions.sample.json > /dev/null
 

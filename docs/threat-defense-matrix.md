@@ -11,6 +11,12 @@ control (kills/severely degrades), **○** = supporting/defence-in-depth.
 | **CC-4** Signature-evading mutation | ○ | ○ | ● | ● | ● | | ○ | ● |
 | **CC-5** Autonomous action | ● | ○ | | ○ | | ● | ○ | ● |
 | **CC-6** LLM orchestration | ● | ○ | ● | | | ● | ○ | ● |
+| **CC-7** RF/BLE covert channel & mesh | ● | | | ● | ● | ○ | ○ | ● |
+
+CC-7 (RF/BLE) is the out-of-band case: note the **empty L1 and L2 cells** — wired
+segmentation and egress control are blind to radio. It is met by physical (L0), host
+radio hardening (L3), spectrum monitoring (L4), and program/TSCM (L7). See
+[`threat-rf-ble.md`](threat-rf-ble.md).
 
 L7 (Governance/People/Program) is a **sustaining** axis: it rarely blocks a single
 packet, but it owns, funds, measures and continuously improves every column — and is

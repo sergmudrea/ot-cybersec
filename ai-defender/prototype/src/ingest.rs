@@ -20,6 +20,33 @@ fn ts(v: &Value, key: &str) -> String {
 }
 
 fn normalize(v: &Value) -> Option<Event> {
+    // --- RF / BLE scan events (out-of-band, CC-7) ---
+    // Defeats wired segmentation/egress, so we ingest a radio sensor's scan log.
+    if v.get("type").and_then(|x| x.as_str()) == Some("ble") {
+        let rssi = v.get("rssi").and_then(|x| x.as_i64()).unwrap_or(0);
+        let adv = v.get("adv_interval_ms").and_then(|x| x.as_i64()).unwrap_or(0);
+        return Some(Event {
+            ts: ts(v, "ts"),
+            source: "ble".into(),
+            asset: {
+                let sc = s(v, "scanner");
+                if sc.is_empty() { "ble-sensor".into() } else { sc }
+            },
+            dest: s(v, "addr"),
+            dport: None,
+            zone: "unknown".into(),
+            kind: "ble".into(),
+            detail: format!(
+                "BLE {} name={} rssi={} adv={}ms {}",
+                s(v, "event"),
+                s(v, "name"),
+                rssi,
+                adv,
+                s(v, "note")
+            ),
+        });
+    }
+
     // --- Suricata eve.json ---
     if let Some(et) = v.get("event_type").and_then(|x| x.as_str()) {
         let (kind, detail) = match et {

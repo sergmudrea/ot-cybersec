@@ -12,6 +12,7 @@ evidence *before* any reboot (beats self-destruct/fileless).
 | 03 | [Conduit pivot / lateral movement](ir-03-conduit-pivot.md) | CC-3 | Swarm-A/B |
 | 04 | [Fileless, self-destructing agent](ir-04-fileless-selfdestruct-agent.md) | CC-2 | Hive / Swarm |
 | 05 | [Autonomous / unauthorized process action](ir-05-autonomous-action-attempt.md) | CC-5 | Artefact / Triad |
+| 06 | [RF / BLE covert channel & mesh](ir-06-rf-ble-covert-channel.md) | CC-7 | Mesh-RF (BLE cluster) |
 
 Each follows the same spine: **Detect → Triage → Contain (OT-safe) → Preserve →
 Eradicate → Recover → Learn**, with the specifics that matter for that capability.

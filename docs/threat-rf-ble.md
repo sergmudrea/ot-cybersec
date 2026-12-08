@@ -1,0 +1,67 @@
+# CC-7 — Out-of-band RF / BLE covert channel & mesh
+
+## The gap this closes
+
+Layers 1–2 (segmentation, egress control) and most of the detections in this playbook
+assume the adversary moves over **IP on the wire**. A **radio** channel does not touch
+that wire. A BLE (or Wi-Fi-Direct, LoRa, cellular) link between devices — or a
+device-to-device **mesh/cluster** that relays and **fragments** a payload across many
+small advertisements — can carry C2 and exfil **straight past** a perfectly segmented,
+default-deny-egress network. An air-gap of the *cable* is not an air-gap of the
+*spectrum*.
+
+Reference adversary: a BLE "adaptive cluster networking engine with fragmentation &
+C2" — nodes that advertise, form a mesh, reassemble fragmented tasking, and relay it
+hop-to-hop. We defend the **capability**, not that tool.
+
+## Capability class
+
+**CC-7 — Out-of-band / RF covert channel & mesh.** Any non-wired carrier used for C2,
+exfil, or a relay fabric: BLE advertising/GATT, BLE mesh, Wi-Fi-Direct, classic BT,
+LoRa, or a rogue cellular modem. Hallmarks: periodic advertising (a beacon by another
+name), fragmentation/reassembly across small frames, device-to-device relay (mesh),
+and custom GATT characteristics used as a tasking/exfil pipe.
+
+Why it's dangerous in OT specifically: field devices, HMIs, and engineering laptops
+often **ship with radios enabled**, and the OT team rarely monitors spectrum — so the
+channel is both present and unwatched.
+
+## Where it dies (and where it doesn't)
+
+| Layer | Against CC-7 |
+|---|---|
+| **L0 Physical** | **Primary.** Disable/remove radios on OT assets; RF shielding of critical cells; physical sweeps. An air-gap must include the spectrum. |
+| L1 Segmentation | **Blind** — RF doesn't cross a conduit. (Zone discipline still limits which hosts *have* radios.) |
+| L2 Egress | **Blind** — RF never hits the egress proxy/DNS. This is the key teaching point: your best IP control doesn't see it. |
+| **L3 Host** | **Primary.** Disable the BT/BLE stack on HMIs/EWS; block pairing; allowlist HID; EDR alerts on a radio being enabled. |
+| **L4 Detection** | **Primary.** An **RF/BLE monitoring sensor** baselines known radios and alerts on new devices, periodic advertising, GATT write bursts, mesh formation, and fragmentation. Feeds the pipeline (`type:"ble"` events → CC-7). |
+| L5 Governance | Agent never acts on a radio physically — it recommends; a human locates/kills it. |
+| L6 IR | [`ir-playbooks/ir-06-rf-ble-covert-channel.md`](ir-playbooks/ir-06-rf-ble-covert-channel.md). |
+| **L7 Program** | **Primary.** RF policy (no radios in OT zones unless justified), procurement (no hidden radios), periodic **TSCM** sweeps, supply-chain attestation. |
+
+The shape of the lesson: CC-7 is beaten by **physical + host + spectrum-monitoring +
+program** — exactly the layers that don't rely on seeing IP. If your whole program is
+IP-centric, this is your blind spot.
+
+## Detection approach (L4)
+
+You need a radio sensor (a BLE-capable adapter or SDR) per sensitive cell. Baseline the
+**known** radios (there should be few or none in OT), then alert on:
+
+- a **new** BLE address / vendor prefix in an OT zone;
+- **periodic advertising** at a fixed interval (beacon rhythm) — same idea as IP beacon
+  scoring, on the BLE link layer;
+- **GATT write bursts** to custom/undocumented characteristics (tasking/exfil pipe);
+- **mesh formation** — several nodes sharing a vendor prefix / relaying;
+- **fragmented** manufacturer-data that reassembles across advertisements;
+- RSSI indicating the emitter is **inside** the facility.
+
+See [`../detections/rf/README.md`](../detections/rf/README.md). Scan events feed the AI
+Defender as `type:"ble"` records; the pipeline classifies them CC-7.
+
+## Containment is physical (and OT-safe)
+
+You can't "block a packet" here. Contain by: disabling the radio on the bridging host,
+RF-shielding or powering down the rogue peripheral, and **physically locating** the
+emitter (direction-finding / RSSI walk) — never by ripping a live field device out
+mid-process. Safety still leads (L6).
