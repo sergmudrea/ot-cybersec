@@ -38,6 +38,20 @@ On one machine, all four roles are the same box. On the farm, they split out (§
 
 ## 2. Get the repo and build the pipeline
 
+**One command** (does steps 1–4: checks deps, builds, runs triage, and runs the
+advisor glue if a local model is present):
+
+```bash
+git clone https://github.com/sergmudrea/ot-cybersec.git
+bash ot-cybersec/ai-defender/deploy/bootstrap-single-box.sh
+```
+
+It installs nothing and touches no OT device; re-run it safely. On a box with no
+local model yet it still builds and triages, and tells you to pull one. (On a Windows
+workstation, run it inside **WSL** or a Linux VM — the farm nodes are Linux.)
+
+Or do it by hand:
+
 ```bash
 git clone https://github.com/sergmudrea/ot-cybersec.git
 cd ot-cybersec/ai-defender/prototype
